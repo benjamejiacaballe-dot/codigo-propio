@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="Código Propio">
+  <rect width="120" height="120" rx="14" fill="#080808"/>
+  <!-- Llave / corchete angular izquierdo (código) -->
+  <path d="M46 28 L20 60 L46 92 L58 82 L40 60 L58 38 Z" fill="#CDCBCA"/>
+  <!-- Llave derecha desplazada (propiedad) -->
+  <path d="M74 28 L100 60 L74 92 L62 82 L80 60 L62 38 Z" fill="#CDCBCA"/>
+  <!-- Barra diagonal carmesí láser (propio, sin molde) -->
+  <polygon points="56,96 68,24 76,24 64,96" fill="#D41514"/>
+</svg>

@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Código Propio | Páginas web a medida y automatización de WhatsApp</title>
+  <meta name="description" content="Diseño de páginas web a medida sin plantillas ni licencias mensuales. Código 100% tuyo desde el día 1, ejemplos interactivos y automatización de WhatsApp con IA.">
+  <meta name="theme-color" content="#080808">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="canonical" href="https://codigopropio.cloud.run/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_AR">
+  <meta property="og:title" content="Código Propio | Páginas web a medida y WhatsApp con IA">
+  <meta property="og:description" content="Probá ejemplos reales de restaurantes, locales de ropa, pastelería y carpintería, más un simulador de IA en WhatsApp con control de stock y QR.">
+  <meta property="og:url" content="https://codigopropio.cloud.run/">
+  <meta property="og:image" content="https://codigopropio.cloud.run/assets/og-image.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="/styles/main.css">
+</head>
+<body>
+  <!-- HERO MONUMENTAL (6 pasos premium) -->
+  <header id="inicio" class="hero">
+    <div class="hero-top">
+      <a href="#inicio" class="brand-mark" aria-label="Código Propio inicio">
+        <img src="/assets/logo.svg" alt="Monograma Código Propio" width="34" height="34">
+        <span>Código Propio</span>
+      </a>
+      <nav class="hero-nav" aria-label="Navegación principal">
+        <a href="#ejemplos">Ejemplos</a>
+        <a href="#whatsapp-ia">WhatsApp IA</a>
+        <a href="#comparativa">A medida</a>
+        <a href="#cotizador">Cotizar</a>
+      </nav>
+    </div>
+
+    <div class="hero-stage">
+      <h1 class="hero-wordmark" aria-label="Código Propio">
+        <span>Código</span>
+        <span>Propio</span>
+      </h1>
+      <div class="hero-product-wrap" id="hero-parallax">
+        <img
+          src="/assets/hero-monolith.webp"
+          alt="Monolito arquitectónico de aluminio negro mate y acero cromado con acento carmesí"
+          class="hero-product-img"
+          width="1344"
+          height="756"
+          fetchpriority="high"
+        >
+      </div>
+    </div>
+
+    <div class="hero-glass-bar" role="group" aria-label="Acciones principales">
+      <a href="#cotizador" class="btn btn-primary">Propuesta en 24 h</a>
+      <a href="#ejemplos" class="btn btn-text">Explorar ejemplos</a>
+    </div>
+
+    <div class="hero-bottom">
+      <div class="hero-corner-left">
+        <p class="hero-tagline">Webs a medida y automatización de WhatsApp.</p>
+        <p class="hero-sub">Código 100 % tuyo desde el día 1. Sin licencias ocultas.</p>
+      </div>
+      <button type="button" class="hero-rate-btn" id="open-rate-sheet" aria-label="Ver referencia de dólar blue">
+        <span class="hero-rate-value" id="hero-blue-value">Dólar blue $1.705</span>
+        <span class="hero-rate-label" id="hero-blue-date">Ref. ARS al 23/12/2026</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- EJEMPLOS INTERACTIVOS DE SITIOS WEB POR RUBRO -->
+    <section id="ejemplos" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Probá cómo se ve cada rubro en vivo</h2>
+          <p class="section-lead">No son capturas estáticas: tocá botones, filtrá el menú, probá talles o armá una caja en 3 pasos para sentir la experiencia real que reciben tus clientes.</p>
+        </div>
+
+        <div class="demo-toolbar">
+          <div class="tab-row" role="group" aria-label="Seleccionar rubro de ejemplo">
+            <button type="button" class="pill-btn" data-demo="restaurante" aria-pressed="true">Restaurante</button>
+            <button type="button" class="pill-btn" data-demo="ropa" aria-pressed="false">Local de ropa</button>
+            <button type="button" class="pill-btn" data-demo="pasteleria" aria-pressed="false">Pastelería 3 pasos</button>
+            <button type="button" class="pill-btn" data-demo="carpinteria" aria-pressed="false">Carpintería a medida</button>
+          </div>
+          <div class="viewport-switch" role="group" aria-label="Cambiar tamaño de vista previa">
+            <button type="button" class="pill-btn" data-demo-viewport="desktop" aria-pressed="true">Escritorio</button>
+            <button type="button" class="pill-btn" data-demo-viewport="mobile" aria-pressed="false">Celular</button>
+          </div>
+        </div>
+
+        <div class="demo-frame-outer">
+          <div class="demo-canvas" id="demo-canvas" aria-live="polite">
+            <!-- Renderizado dinámicamente por demos.js -->
+          </div>
+        </div>
+
+        <div class="demo-meta-strip">
+          <div>
+            <h3 id="demo-meta-title">Brasa Norte — Restaurante y rotisería</h3>
+            <p id="demo-meta-problem"></p>
+            <div class="demo-meta-specs">
+              <span id="demo-meta-structure"></span>
+              <span class="mono" id="demo-meta-palette"></span>
+            </div>
+          </div>
+          <div class="demo-meta-action">
+            <span class="mono" id="demo-meta-price" style="color: var(--accent-text); font-weight: 700;"></span>
+            <button type="button" class="btn btn-primary" id="demo-use-quote">Quiero una web así</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SIMULADOR EN VIVO DE IA EN WHATSAPP (Video 5) -->
+    <section id="whatsapp-ia" class="section section-deep">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Cómo atiende la IA en tu WhatsApp</h2>
+          <p class="section-lead">Probá las 4 funciones reales: respuesta con precios exactos, envío de QR, lectura de comprobantes y pausa de stock en un toque.</p>
+        </div>
+
+        <div class="demo-toolbar">
+          <div class="tab-row" role="group" aria-label="Seleccionar negocio en el simulador de WhatsApp">
+            <button type="button" class="pill-btn" data-wa-scenario="restaurante" aria-pressed="true">Restaurante</button>
+            <button type="button" class="pill-btn" data-wa-scenario="ropa" aria-pressed="false">Local de ropa</button>
+            <button type="button" class="pill-btn" data-wa-scenario="carpinteria" aria-pressed="false">Carpintería</button>
+          </div>
+        </div>
+
+        <div class="wa-sim-grid">
+          <div class="wa-phone" aria-label="Simulador de chat de WhatsApp Business">
+            <div class="wa-phone-head">
+              <div>
+                <strong id="wa-bot-name">Brasa Norte</strong>
+                <span id="wa-bot-sub">Atención automática 24 h</span>
+              </div>
+              <span class="mono" style="font-size: 0.72rem; color: #CDCBCA;">DEMO</span>
+            </div>
+            <div class="wa-chat-log" id="wa-chat-log" aria-live="polite"></div>
+            <div class="wa-quick-row" id="wa-quick-row"></div>
+            <form class="wa-input-form" id="wa-input-form">
+              <label for="wa-input-text" class="sr-only">Escribir mensaje de prueba</label>
+              <input type="text" id="wa-input-text" maxlength="200" placeholder="Escribí una pregunta o pedí el QR...">
+              <button type="submit" class="btn btn-primary" style="min-height: 42px; padding: 0.45rem 1.05rem; font-size: 0.86rem;">Enviar</button>
+            </form>
+          </div>
+
+          <aside class="wa-owner-panel" aria-label="Panel del dueño en tiempo real">
+            <h3>Panel del dueño en vivo</h3>
+            <p>Pausá cualquier producto o cupo acá y volvé a preguntar en el chat: la IA deja de ofrecerlo al instante.</p>
+            <div id="wa-stock-list"></div>
+
+            <div class="wa-receipt-section">
+              <h4>Detección de comprobantes</h4>
+              <div id="wa-receipt-box"></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- POR QUÉ A MEDIDA + 4 REGLAS DE ORO + ESTÁNDARES (Videos 1, 2, 6, 8) -->
+    <section id="comparativa" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">A medida frente al software enlatado</h2>
+          <p class="section-lead">La pregunta que frena a casi todo dueño: ¿y si pago un sistema caro y nunca funciona? Esta diferencia define quién controla tu negocio.</p>
+        </div>
+
+        <div class="table-scroll">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>Criterio</th>
+                <th>Software enlatado</th>
+                <th>Freelancer más barato</th>
+                <th class="is-highlight">Código Propio (a medida)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Propiedad</td>
+                <td>Alquilado con abono mensual eterno por un sistema rígido.</td>
+                <td>Riesgo de que desaparezca y se lleve el repositorio (error 404).</td>
+                <td class="is-highlight">Código 100 % tuyo desde el día 1 con acceso directo al repositorio.</td>
+              </tr>
+              <tr>
+                <td>Costos ocultos</td>
+                <td>Licencias por usuario, alertas de actualización y módulos extra.</td>
+                <td>Retrabajos costosos cuando nadie entiende el código heredado.</td>
+                <td class="is-highlight">Sin licencias ocultas. Solo hosting y dominio si corresponde.</td>
+              </tr>
+              <tr>
+                <td>Operación real</td>
+                <td>El 90 % de las empresas termina adaptándose a un molde ajeno.</td>
+                <td>Plantillas repetidas que no resuelven las preguntas del cliente.</td>
+                <td class="is-highlight">Flujos diseñados para tu venta: menú, stock, talles o cotizador en 3 pasos.</td>
+              </tr>
+              <tr>
+                <td>Seguridad</td>
+                <td>Caja negra sin control ni auditoría visible.</td>
+                <td>Claves expuestas, sin límite de peticiones ni validación de formularios.</td>
+                <td class="is-highlight">10 controles de seguridad aplicados desde la primera entrega.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="rules-grid">
+          <div class="rule-item">
+            <strong>Código 100 % tuyo</strong>
+            <p>Acceso total al repositorio desde el primer día. El control es tuyo, no nuestro.</p>
+          </div>
+          <div class="rule-item">
+            <strong>Propuesta en 24 horas</strong>
+            <p>Alcance escrito, entregables y presupuesto claro al día siguiente de tu consulta.</p>
+          </div>
+          <div class="rule-item">
+            <strong>Primer avance en 15 días</strong>
+            <p>Un entregable funcional real que ya podés abrir y probar desde el celular.</p>
+          </div>
+          <div class="rule-item">
+            <strong>Sin licencias ocultas</strong>
+            <p>Pagás por tu herramienta propia, no por alquilar funciones que nunca usás.</p>
+          </div>
+        </div>
+
+        <div class="demo-toolbar" style="margin-bottom: 0.75rem;">
+          <div class="tab-row" role="tablist" aria-label="Estándares incluidos">
+            <button type="button" class="pill-btn" role="tab" data-std-tab="seguridad" aria-selected="true">10 controles de seguridad</button>
+            <button type="button" class="pill-btn" role="tab" data-std-tab="checklist" aria-selected="false">Checklist de 20 puntos</button>
+            <button type="button" class="pill-btn" role="tab" data-std-tab="estructura" aria-selected="false">Landing vs Sitio Completo</button>
+          </div>
+        </div>
+
+        <div data-std-panel="seguridad">
+          <ul class="checklist-grid">
+            <li><strong>Rate limiting:</strong> freno por IP con respuesta 429 ante ráfagas.</li>
+            <li><strong>Claves privadas:</strong> ninguna API key ni secreto en el navegador.</li>
+            <li><strong>Acceso por fila (RLS):</strong> cada usuario lee únicamente sus datos.</li>
+            <li><strong>Variables de entorno:</strong> <code>.env</code> siempre excluido del repositorio.</li>
+            <li><strong>Validación estricta:</strong> sanitización de entradas y campos antispam.</li>
+            <li><strong>Bases cerradas:</strong> tablas privadas con acceso autorizado.</li>
+            <li><strong>Rutas protegidas:</strong> login y permisos reales antes de abrir paneles.</li>
+            <li><strong>Errores seguros:</strong> mensajes claros sin rutas internas ni trazas.</li>
+            <li><strong>Sin debug público:</strong> paneles y modo prueba bloqueados en producción.</li>
+            <li><strong>Registros activos:</strong> logs estructurados para detectar intentos fallidos.</li>
+          </ul>
+        </div>
+
+        <div data-std-panel="checklist" hidden>
+          <ul class="checklist-grid">
+            <li><strong>Legal base:</strong> páginas de privacidad, términos y aviso de cookies.</li>
+            <li><strong>HTTPS forzado:</strong> tráfico cifrado y cabeceras de seguridad activas.</li>
+            <li><strong>SEO completo:</strong> títulos, meta descripciones, <code>robots.txt</code> y <code>sitemap.xml</code>.</li>
+            <li><strong>Compartido social:</strong> imagen Open Graph optimizada para Facebook y WhatsApp.</li>
+            <li><strong>Identidad técnica:</strong> favicon legible y textos alternativos en imágenes.</li>
+            <li><strong>Velocidad real:</strong> imágenes comprimidas en WebP y carga priorizada.</li>
+            <li><strong>Legibilidad WCAG:</strong> contraste verificado en botones y textos.</li>
+            <li><strong>Mobile-first:</strong> revisión real en celular de 390 px y escritorio.</li>
+            <li><strong>Página 404 propia:</strong> navegación clara sin callejones rotos.</li>
+            <li><strong>Antispam y analítica:</strong> formularios validados y un solo CTA principal.</li>
+          </ul>
+        </div>
+
+        <div data-std-panel="estructura" hidden>
+          <ul class="checklist-grid">
+            <li><strong>Landing Page:</strong> un vendedor enfocado en un único objetivo (ideal para Instagram, Facebook Ads y validar rápido).</li>
+            <li><strong>Sitio Web Completo:</strong> tu local abierto en internet con múltiples secciones (Inicio, Servicios, Obras, Preguntas, Contacto) para mostrar varios rubros y generar confianza antes de escribirte.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- COTIZADOR DE PROYECTO WEB EN 3 PASOS -->
+    <section id="cotizador" class="section section-deep">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Pedí tu propuesta clara en 24 horas</h2>
+          <p class="section-lead">Elegí la solución, sumá los módulos que te sirvan y llevate el rango orientativo en pesos argentinos y dólares con el mensaje listo para WhatsApp.</p>
+        </div>
+
+        <div class="quote-layout">
+          <div class="quote-panel">
+            <div class="stepper" role="tablist" aria-label="Pasos del cotizador web">
+              <button type="button" class="step-tab is-active" id="tab-step-1" role="tab" aria-selected="true" aria-controls="panel-step-1">Paso 1: Solución</button>
+              <button type="button" class="step-tab" id="tab-step-2" role="tab" aria-selected="false" aria-controls="panel-step-2">Paso 2: Rubro y extras</button>
+              <button type="button" class="step-tab" id="tab-step-3" role="tab" aria-selected="false" aria-controls="panel-step-3">Paso 3: Ciudad y envío</button>
+            </div>
+
+            <form id="quote-form" novalidate>
+              <div class="sr-only" aria-hidden="true">
+                <label for="company_website">No completar</label>
+                <input type="text" id="company_website" name="company_website" tabindex="-1" autocomplete="off">
+              </div>
+
+              <div class="quote-step is-active" id="panel-step-1" role="tabpanel" aria-labelledby="tab-step-1">
+                <h3 class="step-heading">¿Qué necesitás construir?</h3>
+                <p class="step-desc">Todos los proyectos incluyen propiedad total del código desde el día 1 y revisión en escritorio y celular.</p>
+                <div class="service-picker" id="package-picker" role="radiogroup" aria-label="Solución web"></div>
+                <p class="field-error" id="err-step-1" role="alert"></p>
+                <div class="step-nav">
+                  <button type="button" class="btn btn-text" id="btn-reset-quote-1">Reiniciar</button>
+                  <button type="button" class="btn btn-primary" data-next="2">Siguiente: Rubro y extras</button>
+                </div>
+              </div>
+
+              <div class="quote-step" id="panel-step-2" role="tabpanel" aria-labelledby="tab-step-2">
+                <h3 class="step-heading">Rubro y módulos adicionales</h3>
+                <p class="step-desc">Contanos qué vende tu negocio y activá los extras que quieras incluir en la propuesta.</p>
+
+                <div class="field">
+                  <label for="cp-industry">Rubro o tipo de negocio</label>
+                  <input type="text" id="cp-industry" maxlength="60" placeholder="Ej. Restaurante, local de ropa, carpintería, consultorio">
+                </div>
+
+                <div class="field">
+                  <label>Módulos opcionales (tocá para sumar)</label>
+                  <div class="addon-grid" id="addon-picker"></div>
+                </div>
+
+                <p class="field-error" id="err-step-2" role="alert"></p>
+                <div class="step-nav">
+                  <button type="button" class="btn btn-ghost" data-prev="1">Volver</button>
+                  <button type="button" class="btn btn-primary" data-next="3">Siguiente: Ciudad y resumen</button>
+                </div>
+              </div>
+
+              <div class="quote-step" id="panel-step-3" role="tabpanel" aria-labelledby="tab-step-3">
+                <h3 class="step-heading">Ubicación y notas del proyecto</h3>
+                <p class="step-desc">Trabajamos desde Salta Capital con proyectos remotos para toda Argentina y Latinoamérica.</p>
+
+                <div class="field">
+                  <label for="cp-city">Ciudad o país</label>
+                  <input type="text" id="cp-city" maxlength="80" placeholder="Ej. Salta Capital, Argentina">
+                </div>
+
+                <div class="field">
+                  <label for="cp-notes">Contame tu idea o problema actual (opcional)</label>
+                  <textarea id="cp-notes" maxlength="400" placeholder="Ej. Perdemos mensajes en hora pico, queremos dejar de pagar abonos mensuales o vender cajas desde Instagram."></textarea>
+                </div>
+
+                <p class="field-error" id="err-step-3" role="alert"></p>
+                <div class="step-nav">
+                  <button type="button" class="btn btn-ghost" data-prev="2">Volver</button>
+                  <button type="submit" class="btn btn-primary" id="btn-submit-quote">Preparar propuesta en 24 h</button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <aside class="quote-summary" aria-label="Resumen de propuesta web">
+            <h3 class="summary-title">Resumen de tu proyecto</h3>
+            <ul class="summary-rows">
+              <li><span>Solución</span><strong id="sum-pkg">Landing Page de conversión</strong></li>
+              <li><span>Rubro</span><strong id="sum-industry">A definir</strong></li>
+              <li><span>Extras</span><strong id="sum-addons">Ninguno adicional</strong></li>
+              <li><span>Alcance</span><strong id="sum-city">Salta Capital, Argentina</strong></li>
+            </ul>
+
+            <div class="summary-estimate">
+              <p class="summary-estimate-label">Inversión orientativa</p>
+              <p class="summary-estimate-value" id="sum-range">Calculando...</p>
+              <p class="summary-disclaimer mono" id="sum-usd"></p>
+            </div>
+
+            <div class="message-preview" id="message-preview" aria-label="Vista previa de solicitud para WhatsApp"></div>
+
+            <div class="summary-actions">
+              <button type="button" class="btn btn-primary" id="btn-whatsapp-action">Copiar solicitud para WhatsApp</button>
+              <button type="button" class="btn btn-ghost" id="btn-reset-quote-2">Vaciar consulta</button>
+            </div>
+            <p class="wa-status-note" id="wa-status-note"></p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAPA PERSONALIZADO SALTA CAPITAL + ALCANCE REMOTO -->
+    <section id="cobertura" class="map-section">
+      <div class="container">
+        <div class="section-header" style="margin-bottom: 0;">
+          <h2 class="section-title">Base en Salta Capital, alcance remoto</h2>
+          <p class="section-lead">Atendemos negocios locales cara a cara o por videollamada y acompañamos emprendimientos de cualquier ciudad sin depender de oficinas caras.</p>
+        </div>
+      </div>
+      <div class="map-wrap">
+        <div id="cp-map" role="region" aria-label="Mapa personalizado de Código Propio en Salta Capital"></div>
+        <div class="map-card">
+          <h3>Código Propio</h3>
+          <p><strong>Salta Capital, Argentina</strong></p>
+          <p>Proyectos a medida para Argentina y Latam.</p>
+          <p class="mono" style="color: var(--text-primary); margin-top: 0.45rem;">Lunes a Sábado, 09:00 a 19:00</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PREGUNTAS FRECUENTES -->
+    <section id="preguntas" class="section section-deep">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Preguntas frecuentes</h2>
+        </div>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary><span>¿El código queda realmente a mi nombre?</span><span class="faq-toggle" aria-hidden="true">+</span></summary>
+            <p class="faq-answer">Sí. Desde el día 1 tenés acceso directo al repositorio con todo el código fuente, los textos y las imágenes optimizadas. Si el día de mañana querés sumar otro equipo o cambiar de servidor, no dependés de nadie.</p>
+          </details>
+          <details class="faq-item">
+            <summary><span>¿Tengo que pagar licencias mensuales por mi página?</span><span class="faq-toggle" aria-hidden="true">+</span></summary>
+            <p class="faq-answer">No cobramos licencias mensuales por usar tu web. Solo se abonan costos externos reales si tu negocio los necesita (por ejemplo, dominio propio o alojamiento de alto tráfico).</p>
+          </details>
+          <details class="faq-item">
+            <summary><span>¿El ejemplo del WhatsApp con IA se puede adaptar a mi rubro?</span><span class="faq-toggle" aria-hidden="true">+</span></summary>
+            <p class="faq-answer">Sí. Cargamos tu menú, catálogo o servicios con tus precios reales, tu QR/alias de cobro, la detección de comprobantes y el interruptor de pausa para que nunca vendas algo agotado.</p>
+          </details>
+          <details class="faq-item">
+            <summary><span>¿Cuándo conviene una Landing Page y cuándo un Sitio Completo?</span><span class="faq-toggle" aria-hidden="true">+</span></summary>
+            <p class="faq-answer">Si querés validar una idea o llevar anuncios de Instagram/Facebook a una sola acción, empezá con Landing Page. Si ofrecés varios servicios o querés mostrar catálogo, ejemplos y procesos en profundidad, te conviene un Sitio Web Completo.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="#inicio" class="brand-mark">
+            <img src="/assets/logo.svg" alt="Código Propio" width="32" height="32">
+            <span>Código Propio</span>
+          </a>
+          <p class="section-lead" style="margin-top: 0.9rem; font-size: 0.92rem;">Páginas web a medida, tiendas online móviles y automatización de WhatsApp. El control es tuyo, no nuestro.</p>
+        </div>
+        <div>
+          <h3 class="footer-heading">Recorrido</h3>
+          <ul class="footer-links">
+            <li><a href="#ejemplos">Ejemplos por rubro</a></li>
+            <li><a href="#whatsapp-ia">Simulador WhatsApp IA</a></li>
+            <li><a href="#comparativa">A medida vs Enlatado</a></li>
+            <li><a href="#cotizador">Cotizador 24 h</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="footer-heading">Legales</h3>
+          <ul class="footer-links">
+            <li><a href="/privacidad">Política de privacidad</a></li>
+            <li><a href="/terminos">Términos y condiciones</a></li>
+            <li><a href="/cookies">Aviso de cookies</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>Código Propio. Salta Capital, Argentina.</span>
+        <span class="mono" id="footer-contact-note">Instagram @codigopropio</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- FAB flotante visible al salir del hero -->
+  <button type="button" class="fab-quote" id="fab-quote" aria-label="Ir al cotizador">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 20h16"></path><path d="M6 16l9.5-9.5a2.1 2.1 0 0 1 3 3L9 19l-4 1 1-4z"></path></svg>
+  </button>
+
+  <!-- Tab bar móvil -->
+  <nav class="mobile-tabbar" aria-label="Navegación móvil">
+    <a href="#inicio" class="tabbar-link is-active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"></path><path d="M5 10v10h14V10"></path></svg>
+      <span>Inicio</span>
+    </a>
+    <a href="#ejemplos" class="tabbar-link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"></rect><path d="M8 21h8M12 18v3"></path></svg>
+      <span>Ejemplos</span>
+    </a>
+    <a href="#whatsapp-ia" class="tabbar-link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+      <span>IA</span>
+    </a>
+    <button type="button" class="tabbar-link" id="open-menu-sheet" aria-expanded="false" aria-controls="info-sheet">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"></path></svg>
+      <span>Más</span>
+    </button>
+  </nav>
+
+  <!-- Bottom sheet -->
+  <div class="sheet-backdrop" id="sheet-backdrop"></div>
+  <div class="bottom-sheet" id="info-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" aria-hidden="true">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-header">
+      <h3 id="sheet-title">Precios y ejemplos</h3>
+      <button type="button" class="btn btn-text" id="close-info-sheet">Cerrar</button>
+    </div>
+    <div class="sheet-block">
+      <p style="margin: 0 0 0.3rem; font-weight: 700;">Referencia dólar blue</p>
+      <p class="mono" id="sheet-blue-detail" style="margin: 0; color: var(--accent-text);">1 USD = $1.705 ARS (23/12/2026)</p>
+    </div>
+    <div class="sheet-block">
+      <p style="margin: 0 0 0.55rem; font-weight: 700;">Saltar a un ejemplo</p>
+      <div class="tab-row">
+        <button type="button" class="pill-btn" data-sheet-demo="restaurante">Restaurante</button>
+        <button type="button" class="pill-btn" data-sheet-demo="ropa">Ropa</button>
+        <button type="button" class="pill-btn" data-sheet-demo="pasteleria">Pastelería</button>
+        <button type="button" class="pill-btn" data-sheet-demo="carpinteria">Carpintería</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Snackbar -->
+  <div class="snackbar" id="snackbar" role="status" aria-live="polite">
+    <span id="snackbar-text">Listo</span>
+    <button type="button" class="snackbar-action" id="snackbar-action" hidden>Deshacer</button>
+  </div>
+
+  <!-- Barra de cookies compacta -->
+  <div class="cookie-banner" id="cookie-banner" role="dialog" aria-label="Aviso de cookies">
+    <p>Almacenamiento técnico local para tu borrador. <a href="/cookies">Ver detalle</a>.</p>
+    <div class="cookie-actions">
+      <button type="button" class="btn btn-primary cookie-btn" id="cookie-accept">Aceptar</button>
+      <button type="button" class="btn btn-ghost cookie-btn" id="cookie-essential">Esenciales</button>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" crossorigin="anonymous" defer></script>
+  <script src="/scripts/siteConfig.js" defer></script>
+  <script src="/scripts/demos.js" defer></script>
+  <script src="/scripts/whatsapp-sim.js" defer></script>
+  <script src="/mapa/salta-map.js" defer></script>
+  <script src="/scripts/app.js" defer></script>
+</body>
+</html>
