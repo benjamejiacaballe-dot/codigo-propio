@@ -12,7 +12,7 @@
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_AR">
   <meta property="og:title" content="Código Propio | Páginas web a medida y WhatsApp con IA">
-  <meta property="og:description" content="Probá ejemplos interactivos de restaurantes, ropa, pastelería, carpintería, consultorios, gimnasios, inmobiliarias y barberías, simulador de WhatsApp con IA y calculadora de ahorro.">
+  <meta property="og:description" content="Probá ejemplos interactivos de restaurantes, ropa, pastelería, hoteles y excursiones, consultorios, gimnasios, inmobiliarias y barberías, simulador de WhatsApp con IA y calculadora de ahorro.">
   <meta property="og:url" content="https://codigopropio.cloud.run/">
   <meta property="og:image" content="https://codigopropio.cloud.run/assets/og-image.jpg">
   <meta name="twitter:card" content="summary_large_image">
@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" crossorigin="anonymous">
-  <link rel="stylesheet" href="/styles/main.css">
+  <link rel="stylesheet" href="/styles/main.css?v=20261224a">
 </head>
 <body>
   <!-- HERO MONUMENTAL (6 pasos premium) -->
@@ -87,7 +87,7 @@
             <button type="button" class="pill-btn" data-demo="restaurante" aria-pressed="true">Restaurante</button>
             <button type="button" class="pill-btn" data-demo="ropa" aria-pressed="false">Local de ropa</button>
             <button type="button" class="pill-btn" data-demo="pasteleria" aria-pressed="false">Pastelería 3 pasos</button>
-            <button type="button" class="pill-btn" data-demo="carpinteria" aria-pressed="false">Carpintería a medida</button>
+            <button type="button" class="pill-btn" data-demo="turismo" aria-pressed="false">Hotel y turismo</button>
             <button type="button" class="pill-btn" data-demo="consultorio" aria-pressed="false">Consultorio médico</button>
             <button type="button" class="pill-btn" data-demo="gimnasio" aria-pressed="false">Gimnasio y box</button>
             <button type="button" class="pill-btn" data-demo="inmobiliaria" aria-pressed="false">Inmobiliaria</button>
@@ -108,14 +108,23 @@
         </div>
 
         <div class="demo-frame-outer">
-          <div class="demo-canvas" id="demo-canvas" aria-live="polite">
-            <!-- Renderizado dinámicamente por demos.js -->
+          <div class="demo-browser-shell" id="demo-browser-shell">
+            <div class="demo-chrome-bar">
+              <span class="demo-chrome-dots" aria-hidden="true">
+                <i></i><i></i><i></i>
+              </span>
+              <span class="demo-url-bar mono" id="demo-url-bar" aria-label="Dirección web de ejemplo">https://brasanorte.com.ar</span>
+              <span class="demo-chrome-spacer" aria-hidden="true"></span>
+            </div>
+            <div class="demo-canvas" id="demo-canvas" aria-live="polite">
+              <!-- Renderizado dinámicamente por demos.js -->
+            </div>
           </div>
         </div>
 
         <div class="demo-meta-strip">
           <div>
-            <h3 id="demo-meta-title">Brasa Norte — Restaurante y rotisería</h3>
+            <h3 id="demo-meta-title">Brasa Norte — Restaurante y parrilla</h3>
             <p id="demo-meta-problem"></p>
             <div class="demo-meta-specs">
               <span id="demo-meta-structure"></span>
@@ -138,11 +147,30 @@
           <p class="section-lead">Probá las funciones reales: catálogo con precios, horarios y zona, envío de QR, detección de comprobantes y pausa de stock o cupos en un toque.</p>
         </div>
 
+        <div class="wa-features-strip" aria-label="Funciones principales del agente de WhatsApp con IA">
+          <div class="wa-feature-col">
+            <strong>Respuesta con catálogo y precios</strong>
+            <p>Responde menú, talles, tarifas, horarios y zonas según tu disponibilidad real.</p>
+          </div>
+          <div class="wa-feature-col">
+            <strong>Envío de QR al instante</strong>
+            <p>Comparte alias y código QR listos para señar o confirmar el pedido.</p>
+          </div>
+          <div class="wa-feature-col">
+            <strong>Lectura de comprobantes</strong>
+            <p>Extrae monto, billetera, referencia y fecha para agilizar la validación.</p>
+          </div>
+          <div class="wa-feature-col">
+            <strong>Pausa de stock en un toque</strong>
+            <p>Desactivá platos, prendas o cupos agotados y la IA deja de ofrecerlos.</p>
+          </div>
+        </div>
+
         <div class="demo-toolbar">
           <div class="tab-row" role="group" aria-label="Seleccionar negocio en el simulador de WhatsApp">
             <button type="button" class="pill-btn" data-wa-scenario="restaurante" aria-pressed="true">Restaurante</button>
             <button type="button" class="pill-btn" data-wa-scenario="ropa" aria-pressed="false">Local de ropa</button>
-            <button type="button" class="pill-btn" data-wa-scenario="carpinteria" aria-pressed="false">Carpintería</button>
+            <button type="button" class="pill-btn" data-wa-scenario="turismo" aria-pressed="false">Hotel y turismo</button>
             <button type="button" class="pill-btn" data-wa-scenario="consultorio" aria-pressed="false">Consultorio</button>
             <button type="button" class="pill-btn" data-wa-scenario="inmobiliaria" aria-pressed="false">Inmobiliaria</button>
             <button type="button" class="pill-btn" data-wa-scenario="barberia" aria-pressed="false">Barbería</button>
@@ -257,42 +285,13 @@
           </div>
         </div>
 
-        <div class="market-ref" aria-label="Referencia de mercado en Salta y Argentina">
-          <div class="market-ref-head">
-            <h3>Referencia de mercado en Salta y Argentina (Dic. 2026)</h3>
-            <p>Valores reales de referencia para comparar pago único propio contra plataformas enlatadas y abonos mensuales.</p>
-          </div>
-          <div class="market-ref-grid">
-            <div class="market-ref-item">
-              <strong>Landing pages en AR</strong>
-              <span class="mono">$150.000 a $500.000</span>
-              <p>Rango habitual en agencias y freelancers locales.</p>
-            </div>
-            <div class="market-ref-item">
-              <strong>Tiendas online a medida</strong>
-              <span class="mono">$400.000 a $1.300.000+</span>
-              <p>Según catálogo, filtros e integraciones de entrega.</p>
-            </div>
-            <div class="market-ref-item">
-              <strong>Plataformas enlatadas</strong>
-              <span class="mono">$11.990 a $84.999/mes</span>
-              <p>Tiendanube Esencial $29.999 o Impulso $84.999 (+2 % por venta sin Pago Nube); Empretienda desde $11.990/mes; bots desde USD 49/mes.</p>
-            </div>
-            <div class="market-ref-item is-own">
-              <strong>Código Propio</strong>
-              <span class="mono">Pago único sin licencia</span>
-              <p>Código 100 % tuyo desde el día 1. Solo dominio y hosting si aplica.</p>
-            </div>
-          </div>
-        </div>
-
         <div class="roi-calc" id="roi-calc" aria-label="Calculadora comparativa de costo a 12 y 24 meses">
           <div class="roi-head">
-            <div>
+            <div class="roi-head-copy">
               <h3>Calculá cuánto pagás en 12 y 24 meses</h3>
               <p>Compará el costo acumulado de alquilar plataformas y abonos mensuales frente a la inversión única de Código Propio.</p>
             </div>
-            <div class="tab-row" role="group" aria-label="Escenarios rápidos de la calculadora">
+            <div class="tab-row roi-presets" role="group" aria-label="Escenarios rápidos de la calculadora">
               <button type="button" class="pill-btn" data-roi-scenario="tienda" aria-pressed="true">Tienda Online</button>
               <button type="button" class="pill-btn" data-roi-scenario="restaurante" aria-pressed="false">Restaurante / Pedidos</button>
               <button type="button" class="pill-btn" data-roi-scenario="consultorio" aria-pressed="false">Consultorio / Turnos</button>
@@ -329,8 +328,8 @@
               </div>
 
               <div class="roi-toggles">
-                <button type="button" class="addon-chip" id="roi-bot" aria-pressed="false">Bot de WhatsApp mensual (+$85.000/mes)</button>
-                <button type="button" class="addon-chip" id="roi-maint" aria-pressed="true">Mantenimiento mensual (+$45.000/mes)</button>
+                <button type="button" class="roi-toggle" id="roi-bot" aria-pressed="false">Bot de WhatsApp mensual (+$85.000/mes)</button>
+                <button type="button" class="roi-toggle" id="roi-maint" aria-pressed="true">Mantenimiento mensual (+$45.000/mes)</button>
               </div>
             </div>
 
@@ -482,7 +481,7 @@
 
                 <div class="field">
                   <label for="cp-industry">Rubro o tipo de negocio</label>
-                  <input type="text" id="cp-industry" maxlength="60" placeholder="Ej. Restaurante, local de ropa, consultorio, inmobiliaria, barbería">
+                  <input type="text" id="cp-industry" maxlength="60" placeholder="Ej. Restaurante, local de ropa, hotel, consultorio">
                 </div>
 
                 <div class="field">
@@ -678,7 +677,7 @@
         <button type="button" class="pill-btn" data-sheet-demo="restaurante">Restaurante</button>
         <button type="button" class="pill-btn" data-sheet-demo="ropa">Ropa</button>
         <button type="button" class="pill-btn" data-sheet-demo="pasteleria">Pastelería</button>
-        <button type="button" class="pill-btn" data-sheet-demo="carpinteria">Carpintería</button>
+        <button type="button" class="pill-btn" data-sheet-demo="turismo">Hotel y turismo</button>
         <button type="button" class="pill-btn" data-sheet-demo="consultorio">Consultorio</button>
         <button type="button" class="pill-btn" data-sheet-demo="gimnasio">Gimnasio</button>
         <button type="button" class="pill-btn" data-sheet-demo="inmobiliaria">Inmobiliaria</button>
@@ -703,11 +702,11 @@
   </div>
 
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" crossorigin="anonymous" defer></script>
-  <script src="/scripts/siteConfig.js" defer></script>
-  <script src="/scripts/demos.js" defer></script>
-  <script src="/scripts/whatsapp-sim.js" defer></script>
-  <script src="/scripts/roi-calc.js" defer></script>
-  <script src="/mapa/salta-map.js" defer></script>
-  <script src="/scripts/app.js" defer></script>
+  <script src="/scripts/siteConfig.js?v=20261224a" defer></script>
+  <script src="/scripts/demos.js?v=20261224a" defer></script>
+  <script src="/scripts/whatsapp-sim.js?v=20261224a" defer></script>
+  <script src="/scripts/roi-calc.js?v=20261224a" defer></script>
+  <script src="/mapa/salta-map.js?v=20261224a" defer></script>
+  <script src="/scripts/app.js?v=20261224a" defer></script>
 </body>
 </html>

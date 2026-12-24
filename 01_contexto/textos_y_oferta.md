@@ -31,30 +31,24 @@ Ese es el miedo real que frena a la mayoría de los negocios al digitalizarse. C
 
 | Servicio | Ideal para | Base USD | Referencia ARS (`$1.705`) |
 | --- | --- | --- | --- |
-| **Landing Page de conversión** | Captar clientes rápidos desde IG/FB Ads con 1 objetivo claro y cotizador/WhatsApp. | 110 – 190 USD | `$188.000` – `$324.000` |
-| **Sitio Web Completo a medida** | Negocios con varios servicios que necesitan secciones completas (`Inicio`, `Servicios`, `Obras`, `Equipo`, `Contacto`). | 220 – 380 USD | `$375.000` – `$648.000` |
-| **Tienda Online / Pedidos o Turnos en 3 pasos** | Vender o reservar desde el celular con catálogo visual, armador interactivo y selector de entrega o turno. | 340 – 590 USD | `$580.000` – `$1.006.000` |
-| **Automatización de WhatsApp con IA** | Respuestas instantáneas con menú/precios, envío de QR de pago, detección de comprobantes y control de stock en un toque. | 140 – 280 USD | `$239.000` – `$477.000` |
-| **Auditoría y rescate de seguridad** | Revisar webs existentes con IA o plantillas, cerrar los 10 huecos de seguridad y mejorar diseño y carga. | 80 – 150 USD | `$136.000` – `$256.000` |
+| **Landing Page de conversión** | Captar clientes rápidos desde IG/FB Ads con 1 objetivo claro y cotizador/WhatsApp. | 55 – 95 USD | `$94.000` – `$162.000` |
+| **Sitio Web Completo a medida** | Negocios con varios servicios que necesitan secciones completas (`Inicio`, `Servicios`, `Obras`, `Equipo`, `Contacto`). | 110 – 185 USD | `$188.000` – `$315.000` |
+| **Tienda Online / Pedidos o Turnos en 3 pasos** | Vender o reservar desde el celular con catálogo visual, armador interactivo y selector de entrega o turno. | 165 – 280 USD | `$281.000` – `$477.000` |
+| **Automatización de WhatsApp con IA** | Respuestas instantáneas con menú/precios, envío de QR de pago, detección de comprobantes y control de stock en un toque. | 70 – 140 USD | `$119.000` – `$239.000` |
+| **Auditoría y rescate de seguridad** | Revisar webs existentes con IA o plantillas, cerrar los 10 huecos de seguridad y mejorar diseño y carga. | 40 – 75 USD | `$68.000` – `$128.000` |
 
 ### Módulos Adicionales
 | Módulo | USD | Referencia ARS (`$1.705`) |
 | --- | --- | --- |
-| Agente IA de WhatsApp con QR y stock | 110 – 190 USD | `$188.000` – `$324.000` |
-| Turnero online con agenda y recordatorios | 75 – 130 USD | `$128.000` – `$222.000` |
-| Catálogo con filtros, talles y stock en vivo | 65 – 115 USD | `$111.000` – `$196.000` |
-| Mapa interactivo con colores de marca | 35 – 60 USD | `$60.000` – `$102.000` |
-| SEO técnico, Open Graph y analítica | 45 – 75 USD | `$77.000` – `$128.000` |
-| Kit de perfiles Facebook e Instagram | 55 – 95 USD | `$94.000` – `$162.000` |
-
-### Referencia de Mercado (Salta / Argentina, Dic. 2026)
-- **Landing pages en agencias/freelancers AR:** `$150.000` – `$500.000`.
-- **Tiendas online a medida AR:** `$400.000` – `$1.300.000+`.
-- **Plataformas enlatadas:** Tiendanube Esencial `$29.999/mes` / Impulso `$84.999/mes` (+2 % por venta sin Pago Nube); Empretienda desde `$11.990/mes`; bots mensuales desde `USD 49/mes`.
-- **Código Propio:** pago único sin licencias mensuales, código 100 % propio desde el día 1.
+| Agente IA de WhatsApp con QR y stock | 60 – 105 USD | `$102.000` – `$179.000` |
+| Turnero online con agenda y recordatorios | 40 – 70 USD | `$68.000` – `$119.000` |
+| Catálogo con filtros, talles y stock en vivo | 35 – 65 USD | `$60.000` – `$111.000` |
+| Mapa interactivo con colores de marca | 20 – 35 USD | `$34.000` – `$60.000` |
+| SEO técnico, Open Graph y analítica | 25 – 45 USD | `$43.000` – `$77.000` |
+| Kit de perfiles Facebook e Instagram | 30 – 55 USD | `$51.000` – `$94.000` |
 
 ## Demos y Simuladores Incluidos en la Web
-- **8 demos interactivas por rubro (`#ejemplos`)** con personalizador de marca en vivo: `Brasa Norte` (Restaurante), `Norte Crudo` (Local de ropa), `Masa & Cacao` (Pastelería 3 pasos), `Forja y Veta` (Carpintería a medida, sin puertas ni portones), `Clínica Salta Norte` (Consultorio médico y odontológico), `Núcleo Entrenamiento` (Gimnasio y box funcional), `Cerro & Valle` (Inmobiliaria en Salta) y `Oficio & Navaja` (Barbería y estética).
-- **6 escenarios en el simulador de WhatsApp con IA (`#whatsapp-ia`):** Restaurante, Local de ropa, Carpintería, Consultorio, Inmobiliaria y Barbería, con selector de billetera (`Mercado Pago`, `Transferencia Bancaria`, `MODO`) y reinicio de conversación.
-- **Calculadora comparativa de costo a 12 y 24 meses (`#comparativa`):** compara alquiler mensual de plataformas y abonos contra pago único propio.
+- **8 demos interactivas por rubro (`#ejemplos`)** con personalizador de marca en vivo y barra de navegador simulada: `Brasa Norte` (Restaurante), `Norte Crudo` (Local de ropa), `Masa & Cacao` (Pastelería 3 pasos), `Valle Calchaquí` (Hotel boutique y excursiones), `Clínica Salta Norte` (Consultorio médico y odontológico), `Núcleo Entrenamiento` (Gimnasio y box funcional), `Cerro & Valle` (Inmobiliaria en Salta) y `Oficio & Navaja` (Barbería y estética).
+- **6 escenarios en el simulador de WhatsApp con IA (`#whatsapp-ia`):** Restaurante, Local de ropa, Hotel y turismo (`Hotel Valle Calchaquí`), Consultorio, Inmobiliaria y Barbería, con selector de billetera (`Mercado Pago`, `Transferencia Bancaria`, `MODO`) y reinicio de conversación.
+- **Calculadora comparativa de costo a 12 y 24 meses (`#comparativa`):** compara alquiler mensual de plataformas y abonos contra pago único propio con los valores actualizados.
 

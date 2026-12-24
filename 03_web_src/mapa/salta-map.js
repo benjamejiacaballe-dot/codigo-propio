@@ -11,7 +11,7 @@
   const zoom = typeof cfg.mapZoom === 'number' ? cfg.mapZoom : 12.1;
 
   function renderFallback() {
-    container.innerHTML = '';
+    container.replaceChildren();
     const box = document.createElement('div');
     box.className = 'map-fallback';
 

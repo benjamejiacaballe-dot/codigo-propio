@@ -45,36 +45,55 @@
   ];
   const PASTRY_BOX_PRICES = { 4: 24000, 6: 33000 };
 
-  const CARP_PIECES = {
-    mesa: { label: 'Mesa comedor', baseUsd: 320, baseLoad: 120, note: '180 × 90 cm para 6 a 8 personas.' },
-    escritorio: { label: 'Escritorio', baseUsd: 220, baseLoad: 85, note: '140 × 65 cm con pasa-cables opcional.' },
-    biblioteca: { label: 'Biblioteca', baseUsd: 260, baseLoad: 140, note: '180 × 80 cm con 5 estantes reforzados.' },
-  };
-  const CARP_MODES = {
-    madera_metal: {
-      label: 'Madera + Metal',
-      usdFactor: 1.0,
-      loadBonus: 40,
-      benefit: 'La madera aporta calidez al tacto y el caño estructural evita pandeo y movimiento con el tiempo.',
+  const TOURISM_ROOMS = [
+    {
+      id: 'suite_cerro',
+      name: 'Suite Cerro',
+      price: 78000,
+      unit: '/noche',
+      maxGuests: 2,
+      desc: 'Vista a los cerros, desayuno regional y terraza privada.',
     },
-    solo_madera: {
-      label: 'Solo Madera',
-      usdFactor: 1.08,
-      loadBonus: -15,
-      benefit: 'Estética clásica y lijable para renovar después de años. Requiere mayor espesor de apoyo.',
+    {
+      id: 'loft_jardin',
+      name: 'Loft Jardín',
+      price: 62000,
+      unit: '/noche',
+      maxGuests: 2,
+      desc: 'Salida directa al patio de olivos y wifi de alta velocidad.',
     },
-    solo_metal: {
-      label: 'Solo Metal',
-      usdFactor: 1.02,
-      loadBonus: 70,
-      benefit: 'Resistencia máxima al impacto y humedad con pintura anticorrosiva. No se deforma.',
+    {
+      id: 'cabana_familiar',
+      name: 'Cabaña Familiar',
+      price: 115000,
+      unit: '/noche',
+      maxGuests: 4,
+      desc: 'Dos dormitorios, galería con asador y estacionamiento propio.',
     },
-  };
-  const CARP_WOODS = {
-    pino: { label: 'Pino', usdFactor: 1.0 },
-    paraiso: { label: 'Paraíso', usdFactor: 1.18 },
-    petiribi: { label: 'Petiribí', usdFactor: 1.38 },
-  };
+  ];
+  const TOURISM_EXCURSIONS = [
+    {
+      id: 'cafayate',
+      name: 'Cafayate y Bodegas',
+      price: 38000,
+      unit: '/pers.',
+      desc: 'Quebrada de las Conchas y visita con degustación en dos bodegas.',
+    },
+    {
+      id: 'salinas',
+      name: 'Salinas Grandes',
+      price: 46000,
+      unit: '/pers.',
+      desc: 'Cuesta de Lipán, parada en Purmamarca y recorrido en salar.',
+    },
+    {
+      id: 'cachi',
+      name: 'Cachi y Cuesta del Obispo',
+      price: 35000,
+      unit: '/pers.',
+      desc: 'Parque Los Cardones, miradores de altura y pueblo histórico.',
+    },
+  ];
 
   const CLINIC_SPECIALTIES = {
     odontologia: { label: 'Odontología', baseFee: 24000, duration: '40 min', occupied: { Hoy: ['10:30', '16:30'], Mañana: ['09:00', '15:00'], Jueves: ['11:15'] } },
@@ -173,8 +192,8 @@
       problem: 'Evita perder clientes a las 12:30 respondiendo por chat qué platos hay hoy, cuánto sale el envío y a qué hora retiran.',
       packageId: 'tienda_3pasos',
       industry: 'Restaurante y gastronomía',
-      usdMin: 340,
-      usdMax: 590,
+      usdMin: 165,
+      usdMax: 280,
       paletteLabel: 'Borgoña y crema (#790B13 / #FFF0DC)',
     },
     ropa: {
@@ -184,8 +203,8 @@
       problem: 'Descuenta stock por talle al sumar a la bolsa, permite elegir color y calcula el 10 % OFF por transferencia sin preguntar por chat.',
       packageId: 'sitio_completo',
       industry: 'Local de indumentaria y ropa',
-      usdMin: 220,
-      usdMax: 380,
+      usdMin: 110,
+      usdMax: 185,
       paletteLabel: 'Salvia y marfil (#E5E8CE / #2D402B)',
     },
     pasteleria: {
@@ -195,20 +214,20 @@
       problem: 'El cliente arma su caja de 4 o 6 unidades, toca para quitar sabores, escribe dedicatoria y elige ventana de entrega sin saturar el WhatsApp.',
       packageId: 'tienda_3pasos',
       industry: 'Pastelería y alimentos artesanales',
-      usdMin: 340,
-      usdMax: 590,
+      usdMin: 165,
+      usdMax: 280,
       paletteLabel: 'Lujo cálido (#E8D2B5 / #590907)',
     },
-    carpinteria: {
-      defaultBrand: 'Forja y Veta',
-      subtitle: 'Carpintería a medida',
-      structure: 'Landing Page + cotizador técnico de materiales',
-      problem: 'Permite comparar mueble, estructura y tipo de madera con precio orientativo en pesos y carga estimada antes de pedir presupuesto.',
-      packageId: 'landing',
-      industry: 'Carpintería, herrería y oficios a medida',
+    turismo: {
+      defaultBrand: 'Valle Calchaquí',
+      subtitle: 'Hotel boutique y excursiones',
+      structure: 'Sitio Completo con reservas y tarifas ARS/USD',
+      problem: 'Permite elegir habitación o excursión NOA, cantidad de noches o personas y moneda en vivo antes de señar sin ida y vuelta por chat.',
+      packageId: 'sitio_completo',
+      industry: 'Hotelería, cabañas y turismo',
       usdMin: 110,
-      usdMax: 190,
-      paletteLabel: 'Sofisticación industrial (#17191C / #FF4832)',
+      usdMax: 185,
+      paletteLabel: 'Azul noche y ámbar (#131C26 / #E0A44B)',
     },
     consultorio: {
       defaultBrand: 'Clínica Salta Norte',
@@ -217,8 +236,8 @@
       problem: 'Ordena turnos por especialidad, cobertura y horarios libres reales para dejar de coordinar agenda a mano todo el día.',
       packageId: 'tienda_3pasos',
       industry: 'Consultorio médico u odontológico',
-      usdMin: 340,
-      usdMax: 590,
+      usdMin: 165,
+      usdMax: 280,
       paletteLabel: 'Clínica limpia (#F3F7F7 / #0E6E74)',
     },
     gimnasio: {
@@ -228,8 +247,8 @@
       problem: 'Muestra sedes, valor mensual vs. trimestral con descuento y clases filtradas por turno para captar reservas de prueba.',
       packageId: 'sitio_completo',
       industry: 'Gimnasio y entrenamiento funcional',
-      usdMin: 220,
-      usdMax: 380,
+      usdMin: 110,
+      usdMax: 185,
       paletteLabel: 'Grafito y ámbar (#141619 / #D99B00)',
     },
     inmobiliaria: {
@@ -239,8 +258,8 @@
       problem: 'Filtra alquiler o venta por barrio de Salta, convierte precios al dólar blue y deja guardar propiedades o pedir visita en un clic.',
       packageId: 'sitio_completo',
       industry: 'Inmobiliaria y desarrollos',
-      usdMin: 220,
-      usdMax: 380,
+      usdMin: 110,
+      usdMax: 185,
       paletteLabel: 'Arquitectura cálida (#F6F3EE / #7A421D)',
     },
     barberia: {
@@ -250,8 +269,8 @@
       problem: 'Suma servicios, calcula minutos y valor total automáticamente y bloquea horarios libres con el barbero elegido.',
       packageId: 'landing',
       industry: 'Barbería y estética masculina',
-      usdMin: 110,
-      usdMax: 190,
+      usdMin: 55,
+      usdMax: 95,
       paletteLabel: 'Espresso y bronce (#191411 / #C88A3B)',
     },
   };
@@ -285,10 +304,13 @@
     pastrySlots: ['Chocolate amargo', 'Pistacho'],
     pastryDate: 'Sábado 10:00 a 13:00',
     pastryNote: '',
-    // Carpintería
-    carpPiece: 'mesa',
-    carpMode: 'madera_metal',
-    carpWood: 'paraiso',
+    // Turismo
+    tourTab: 'habitaciones',
+    tourItemId: 'suite_cerro',
+    tourNights: 2,
+    tourGuests: 2,
+    tourCurrency: 'ARS',
+    tourConfirmed: null,
     // Consultorio
     clinicSpecialty: 'odontologia',
     clinicCoverage: 'ips',
@@ -815,72 +837,139 @@
     host.appendChild(wrap);
   }
 
-  function renderCarpinteria(host) {
-    const wrap = el('div', 'demo-skin skin-carpentry');
-    wrap.appendChild(buildHead('Salta Capital'));
+  function renderTurismo(host) {
+    const isRooms = state.tourTab === 'habitaciones';
+    const items = isRooms ? TOURISM_ROOMS : TOURISM_EXCURSIONS;
+    const selected = items.find((it) => it.id === state.tourItemId) || items[0];
+    const fmtPrice = (ars) => (state.tourCurrency === 'ARS' ? formatArs(ars) : formatUsd(ars / cfg.dolarBlueArs));
+
+    const wrap = el('div', 'demo-skin skin-tourism');
+    wrap.appendChild(buildHead('Valles Calchaquíes'));
 
     const grid = el('div', 'demo-split');
     const left = el('div');
-    left.appendChild(createDemoImg('/assets/demo-carpinteria.webp', 'Mesa artesanal de madera maciza con base de acero negro mate'));
+    left.appendChild(createDemoImg('/assets/demo-turismo.webp', 'Galería de piedra y madera de hotel boutique frente a los cerros al atardecer'));
+
+    const tabsRow = el('div', 'demo-chip-row');
+    [
+      { id: 'habitaciones', label: 'Habitaciones', defaultId: 'suite_cerro' },
+      { id: 'excursiones', label: 'Excursiones NOA', defaultId: 'cafayate' },
+    ].forEach((tab) => {
+      const b = el('button', 'demo-chip', tab.label);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', state.tourTab === tab.id ? 'true' : 'false');
+      b.addEventListener('click', () => {
+        state.tourTab = tab.id;
+        state.tourItemId = tab.defaultId;
+        state.tourConfirmed = null;
+        renderActiveDemo();
+      });
+      tabsRow.appendChild(b);
+    });
+    const curBtn = el('button', 'demo-chip mono', state.tourCurrency === 'ARS' ? 'Ver en USD' : 'Ver en ARS');
+    curBtn.type = 'button';
+    curBtn.addEventListener('click', () => {
+      state.tourCurrency = state.tourCurrency === 'ARS' ? 'USD' : 'ARS';
+      state.tourConfirmed = null;
+      renderActiveDemo();
+    });
+    tabsRow.appendChild(curBtn);
+    left.appendChild(tabsRow);
+
+    left.appendChild(el('p', 'demo-helper-note', isRooms
+      ? 'Check-in desde las 14:00, desayuno regional incluido y tarifa referenciada al dólar blue.'
+      : 'Salidas diarias en combi desde Salta Centro con guía local y regreso por la tarde.'));
 
     const right = el('div', 'demo-product-detail');
-    right.appendChild(el('h4', '', 'Configurá pieza, estructura y madera'));
+    right.appendChild(el('h4', '', isRooms ? 'Reservá tu estadía en el valle' : 'Elegí tu excursión por el NOA'));
 
-    right.appendChild(el('span', 'demo-field-label', 'Pieza'));
-    const pieceRow = el('div', 'demo-chip-row demo-chip-row-tight');
-    Object.entries(CARP_PIECES).forEach(([id, info]) => {
-      const b = el('button', 'demo-chip', info.label);
-      b.type = 'button';
-      b.setAttribute('aria-pressed', state.carpPiece === id ? 'true' : 'false');
-      b.addEventListener('click', () => {
-        state.carpPiece = id;
+    const list = el('div', 'demo-menu-list');
+    items.forEach((it) => {
+      const isSelected = it.id === selected.id;
+      const row = el('div', `demo-menu-row${isSelected ? ' is-selected' : ''}`);
+      const info = el('div');
+      info.appendChild(el('strong', '', it.name));
+      info.appendChild(el('p', '', it.desc));
+      const action = el('div', 'demo-menu-action');
+      action.appendChild(el('span', 'mono', `${fmtPrice(it.price)}${it.unit}`));
+      const pickBtn = el('button', isSelected ? 'demo-btn-solid demo-chip-sm' : 'demo-chip demo-chip-sm', isSelected ? 'Elegida' : 'Elegir');
+      pickBtn.type = 'button';
+      pickBtn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+      pickBtn.addEventListener('click', () => {
+        state.tourItemId = it.id;
+        state.tourConfirmed = null;
         renderActiveDemo();
       });
-      pieceRow.appendChild(b);
+      action.appendChild(pickBtn);
+      row.appendChild(info);
+      row.appendChild(action);
+      list.appendChild(row);
     });
-    right.appendChild(pieceRow);
+    right.appendChild(list);
 
-    right.appendChild(el('span', 'demo-field-label', 'Estructura'));
-    const modeRow = el('div', 'demo-chip-row demo-chip-row-tight');
-    Object.entries(CARP_MODES).forEach(([id, info]) => {
-      const b = el('button', 'demo-chip', info.label);
+    if (isRooms) {
+      right.appendChild(el('span', 'demo-field-label', 'Noches de estadía'));
+      const nightsRow = el('div', 'demo-chip-row demo-chip-row-tight');
+      [1, 2, 3, 4, 5].forEach((n) => {
+        const b = el('button', 'demo-chip mono', String(n));
+        b.type = 'button';
+        b.setAttribute('aria-label', `${n} ${n === 1 ? 'noche' : 'noches'}`);
+        b.setAttribute('aria-pressed', state.tourNights === n ? 'true' : 'false');
+        b.addEventListener('click', () => {
+          state.tourNights = n;
+          state.tourConfirmed = null;
+          renderActiveDemo();
+        });
+        nightsRow.appendChild(b);
+      });
+      right.appendChild(nightsRow);
+    }
+
+    right.appendChild(el('span', 'demo-field-label', 'Personas'));
+    const guestsRow = el('div', 'demo-chip-row demo-chip-row-tight');
+    [1, 2, 3, 4].forEach((g) => {
+      const b = el('button', 'demo-chip mono', String(g));
       b.type = 'button';
-      b.setAttribute('aria-pressed', state.carpMode === id ? 'true' : 'false');
+      b.setAttribute('aria-label', `${g} ${g === 1 ? 'persona' : 'personas'}`);
+      b.setAttribute('aria-pressed', state.tourGuests === g ? 'true' : 'false');
       b.addEventListener('click', () => {
-        state.carpMode = id;
+        state.tourGuests = g;
+        state.tourConfirmed = null;
         renderActiveDemo();
       });
-      modeRow.appendChild(b);
+      guestsRow.appendChild(b);
     });
-    right.appendChild(modeRow);
+    right.appendChild(guestsRow);
 
-    const isMetalOnly = state.carpMode === 'solo_metal';
-    right.appendChild(el('span', 'demo-field-label', isMetalOnly ? 'Madera (no aplica en solo metal)' : 'Tipo de madera'));
-    const woodRow = el('div', 'demo-chip-row demo-chip-row-tight');
-    Object.entries(CARP_WOODS).forEach(([id, info]) => {
-      const b = el('button', 'demo-chip', info.label);
-      b.type = 'button';
-      b.disabled = isMetalOnly;
-      b.setAttribute('aria-pressed', !isMetalOnly && state.carpWood === id ? 'true' : 'false');
-      b.addEventListener('click', () => {
-        state.carpWood = id;
-        renderActiveDemo();
-      });
-      woodRow.appendChild(b);
+    if (isRooms && selected.maxGuests && state.tourGuests > selected.maxGuests) {
+      right.appendChild(el('p', 'demo-helper-note', `Capacidad sugerida para ${selected.name}: hasta ${selected.maxGuests} huéspedes. Podés pasar a Cabaña Familiar para 3 o 4.`));
+    }
+
+    const totalArs = isRooms ? selected.price * state.tourNights : selected.price * state.tourGuests;
+    const depositArs = Math.round(totalArs * 0.3);
+    const qtyDetail = isRooms
+      ? `${state.tourNights} ${state.tourNights === 1 ? 'noche' : 'noches'}, ${state.tourGuests} ${state.tourGuests === 1 ? 'persona' : 'personas'}`
+      : `${state.tourGuests} ${state.tourGuests === 1 ? 'persona' : 'personas'}`;
+
+    const foot = el('div', 'demo-cart-bar');
+    const summary = el('div');
+    if (state.tourConfirmed) {
+      summary.appendChild(el('div', 'demo-cart-title', state.tourConfirmed));
+      summary.appendChild(el('strong', 'mono', `Seña 30 %: ${fmtPrice(depositArs)} (valle.calchaqui.salta)`));
+    } else {
+      summary.appendChild(el('div', 'demo-cart-title', `${selected.name} (${qtyDetail})`));
+      summary.appendChild(el('strong', 'mono', `Total ${fmtPrice(totalArs)}`));
+    }
+    foot.appendChild(summary);
+
+    const confirmBtn = el('button', 'demo-btn-solid', state.tourConfirmed ? 'Reserva simulada' : 'Confirmar reserva');
+    confirmBtn.type = 'button';
+    confirmBtn.addEventListener('click', () => {
+      state.tourConfirmed = `Reserva simulada: ${selected.name} (${qtyDetail}) por ${fmtPrice(totalArs)}.`;
+      renderActiveDemo();
     });
-    right.appendChild(woodRow);
-
-    const piece = CARP_PIECES[state.carpPiece];
-    const mode = CARP_MODES[state.carpMode];
-    const wood = isMetalOnly ? { label: 'Acero tratado', usdFactor: 1.0 } : CARP_WOODS[state.carpWood];
-    const estUsd = Math.round(piece.baseUsd * mode.usdFactor * wood.usdFactor);
-    const estArs = estUsd * cfg.dolarBlueArs;
-    const loadKg = piece.baseLoad + mode.loadBonus;
-
-    right.appendChild(el('p', 'mono demo-price-lg', `Ref. desde ${formatArs(estArs)} (${formatUsd(estUsd)})`));
-    right.appendChild(el('p', 'demo-stock-note', `Carga estimada: hasta ${loadKg} kg distribuidos`));
-    right.appendChild(el('p', 'demo-helper-note', `${piece.note} ${mode.benefit}`));
-    right.appendChild(el('div', 'demo-cart-bar', 'Ejemplo basado en una web real de oficios a medida. No hacemos puertas ni portones.'));
+    foot.appendChild(confirmBtn);
+    right.appendChild(foot);
 
     grid.appendChild(left);
     grid.appendChild(right);
@@ -1344,8 +1433,27 @@
     host.appendChild(wrap);
   }
 
+  function toDomainSlug(brand) {
+    const slug = String(brand || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/&/g, 'y')
+      .replace(/[^a-z0-9]+/g, '')
+      .slice(0, 28);
+    return slug || 'tunegocio';
+  }
+
+  function updateUrlBar(label) {
+    const urlEl = document.getElementById('demo-url-bar');
+    if (urlEl) {
+      urlEl.textContent = `https://${toDomainSlug(label)}.com.ar`;
+    }
+  }
+
   function renderMeta() {
     const meta = DEMOS_META[state.activeDemo];
+    const label = getActiveBrandName(meta);
     const titleEl = document.getElementById('demo-meta-title');
     const structEl = document.getElementById('demo-meta-structure');
     const problemEl = document.getElementById('demo-meta-problem');
@@ -1353,7 +1461,8 @@
     const priceEl = document.getElementById('demo-meta-price');
     const useBtn = document.getElementById('demo-use-quote');
 
-    if (titleEl) titleEl.textContent = `${getActiveBrandName(meta)} — ${meta.subtitle}`;
+    updateUrlBar(label);
+    if (titleEl) titleEl.textContent = `${label} — ${meta.subtitle}`;
     if (structEl) structEl.textContent = meta.structure;
     if (problemEl) problemEl.textContent = meta.problem;
     if (paletteEl) paletteEl.textContent = meta.paletteLabel;
@@ -1377,19 +1486,23 @@
     if (brandNode) brandNode.textContent = label;
     const titleEl = document.getElementById('demo-meta-title');
     if (titleEl) titleEl.textContent = `${label} — ${meta.subtitle}`;
+    updateUrlBar(label);
   }
 
   function renderActiveDemo() {
     const host = document.getElementById('demo-canvas');
+    const shell = document.getElementById('demo-browser-shell');
     if (!host) return;
     host.replaceChildren();
-    host.classList.toggle('is-mobile-view', state.viewport === 'mobile');
+    const isMobile = state.viewport === 'mobile';
+    host.classList.toggle('is-mobile-view', isMobile);
+    if (shell) shell.classList.toggle('is-mobile-view', isMobile);
 
     switch (state.activeDemo) {
       case 'restaurante': renderRestaurante(host); break;
       case 'ropa': renderRopa(host); break;
       case 'pasteleria': renderPasteleria(host); break;
-      case 'carpinteria': renderCarpinteria(host); break;
+      case 'turismo': renderTurismo(host); break;
       case 'consultorio': renderConsultorio(host); break;
       case 'gimnasio': renderGimnasio(host); break;
       case 'inmobiliaria': renderInmobiliaria(host); break;

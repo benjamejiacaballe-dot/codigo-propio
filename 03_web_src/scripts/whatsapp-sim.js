@@ -65,27 +65,27 @@
       ],
       greeting: 'Hola, te atiendo al instante desde Norte Crudo. Decime qué prenda buscás, te confirmo stock y te envío el QR si querés reservar.',
     },
-    carpinteria: {
-      name: 'Forja y Veta',
-      subtitle: 'Pre-presupuesto automático',
-      alias: 'forja.veta.salta',
-      defaultAmount: 120000,
-      hours: 'Lunes a Sábado, de 09:00 a 18:00 con turno previo.',
-      zone: 'Sin local ni taller al público: trabajos a domicilio en Salta Capital y zonas cercanas.',
-      deliveryInfo: 'Entregamos e instalamos en domicilio con visita técnica previa (no hacemos puertas ni portones).',
+    turismo: {
+      name: 'Hotel Valle Calchaquí',
+      subtitle: 'Reservas y excursiones NOA',
+      alias: 'valle.calchaqui.salta',
+      defaultAmount: 45000,
+      hours: 'Check-in desde las 14:00, check-out hasta las 11:00. Recepción de 08:00 a 22:00.',
+      zone: 'Valles Calchaquíes, Salta (traslados coordinados desde Salta Capital).',
+      deliveryInfo: 'Incluimos desayuno regional en todas las estadías y salida en combi desde Salta Centro para excursiones. Seña del 30 % por QR para congelar fecha.',
       items: [
-        { id: 'mesas', name: 'Mesas comedor a medida (desde)', price: 546000, active: true },
-        { id: 'escritorios', name: 'Escritorios hierro y madera (desde)', price: 375000, active: true },
-        { id: 'bibliotecas', name: 'Bibliotecas a medida (desde)', price: 443000, active: true },
-        { id: 'soldadura', name: 'Soldadura a domicilio (desde)', price: 77000, active: false },
+        { id: 'suite_cerro', name: 'Suite Cerro (por noche)', price: 78000, active: true },
+        { id: 'loft_jardin', name: 'Loft Jardín (por noche)', price: 62000, active: true },
+        { id: 'cafayate', name: 'Excursión Cafayate y Bodegas (por pers.)', price: 38000, active: true },
+        { id: 'salinas', name: 'Excursión Salinas Grandes (por pers.)', price: 46000, active: false },
       ],
       quickPrompts: [
-        '¿Qué trabajos están tomando?',
-        '¿En qué zona de Salta trabajan?',
+        '¿Qué habitaciones y excursiones hay?',
+        '¿Check-in, ubicación y traslados?',
         'Pasame el QR para la seña',
         'Simular envío de comprobante',
       ],
-      greeting: 'Hola, soy el asistente de Forja y Veta en Salta Capital. Recordá que no hacemos puertas ni portones. Consultame rubros disponibles o cómo reservar fecha.',
+      greeting: 'Hola, soy el asistente automático de Hotel Valle Calchaquí en Salta. Consultame habitaciones, excursiones al NOA, check-in o pedí el QR para congelar tu fecha.',
     },
     consultorio: {
       name: 'Clínica Salta Norte',
@@ -155,7 +155,10 @@
     },
   };
 
-  const STOP_WORDS = new Set(['para', 'como', 'desde', 'turno', 'hoy', 'mes', 'alq', 'venta', 'combo', 'completo']);
+  const STOP_WORDS = new Set([
+    'para', 'como', 'desde', 'turno', 'hoy', 'mes', 'alq', 'venta',
+    'completo', 'clasico', 'disponible', 'excursion', 'perfilado', 'salta',
+  ]);
 
   const state = {
     scenarioKey: 'restaurante',
@@ -255,11 +258,26 @@
     return svg;
   }
 
-  function findPausedMatch(paused, lowerNorm) {
-    return paused.find((p) => {
-      const words = strip(p.name)
+  function extractSlotMinutes(name) {
+    const match = String(name || '').match(/\b(\d{1,2}):(\d{2})\b/);
+    if (!match) return null;
+    return Number(match[1]) * 60 + Number(match[2]);
+  }
+
+  function matchesTimeWindow(item, windowKey) {
+    const mins = extractSlotMinutes(item.name);
+    if (mins === null) return false;
+    if (windowKey === 'manana') return mins < 13 * 60;
+    if (windowKey === 'tarde') return mins >= 13 * 60 && mins < 19 * 60 + 30;
+    if (windowKey === 'noche') return mins >= 19 * 60 + 30;
+    return false;
+  }
+
+  function getItemMatches(items, lowerNorm) {
+    return items.filter((item) => {
+      const words = strip(item.name.split('(')[0])
         .split(/[^a-z0-9]+/)
-        .filter((w) => w.length >= 4 && !STOP_WORDS.has(w));
+        .filter((w) => w.length >= 4 && !STOP_WORDS.has(w) && !/^\d+$/.test(w));
       return words.some((w) => lowerNorm.includes(w));
     });
   }
@@ -275,9 +293,21 @@
 
     const asksReceipt = lowerNorm.includes('comprobante') || lowerNorm.includes('pague') || lowerNorm.includes('transferi');
     const asksQr = lowerNorm.includes('qr') || lowerNorm.includes('pagar') || lowerNorm.includes('alias') || lowerNorm.includes('sena') || lowerNorm.includes('reservar');
-    const asksHours = lowerNorm.includes('horario') || lowerNorm.includes('hora') || lowerNorm.includes('abren') || lowerNorm.includes('atienden') || lowerNorm.includes('dias') || lowerNorm.includes('sabado') || lowerNorm.includes('domingo') || lowerNorm.includes('cuando');
+    const asksPrice = /\b(precio|precios|cuanto|sale|salen|cuesta|cuestan|valor|valores|tarifa|tarifas|arancel|costo)\b/.test(lowerNorm);
+    const asksHours = lowerNorm.includes('horario') || lowerNorm.includes('hora') || lowerNorm.includes('abren') || lowerNorm.includes('atienden') || lowerNorm.includes('dias') || lowerNorm.includes('sabado') || lowerNorm.includes('domingo') || lowerNorm.includes('cuando') || lowerNorm.includes('check-in') || lowerNorm.includes('checkin') || lowerNorm.includes('check-out') || lowerNorm.includes('checkout') || lowerNorm.includes('ingreso');
     const asksLocation = lowerNorm.includes('donde') || lowerNorm.includes('direccion') || lowerNorm.includes('ubicacion') || lowerNorm.includes('zona') || lowerNorm.includes('salta') || lowerNorm.includes('barrio') || lowerNorm.includes('quedan');
-    const asksDelivery = lowerNorm.includes('envio') || lowerNorm.includes('delivery') || lowerNorm.includes('retiro') || lowerNorm.includes('visita') || lowerNorm.includes('obra social') || lowerNorm.includes('obras sociales') || lowerNorm.includes('ips') || lowerNorm.includes('osde') || lowerNorm.includes('swiss') || lowerNorm.includes('cobertura');
+    const asksDelivery = lowerNorm.includes('envio') || lowerNorm.includes('delivery') || lowerNorm.includes('retiro') || lowerNorm.includes('visita') || lowerNorm.includes('traslado') || lowerNorm.includes('combi') || lowerNorm.includes('desayuno') || lowerNorm.includes('obra social') || lowerNorm.includes('obras sociales') || lowerNorm.includes('ips') || lowerNorm.includes('osde') || lowerNorm.includes('swiss') || lowerNorm.includes('cobertura');
+
+    const wantsMorning = /\b(a la manana|por la manana|de manana)\b/.test(lowerNorm);
+    const wantsAfternoon = /\btarde\b/.test(lowerNorm);
+    const wantsEvening = /\b(a la noche|por la noche|de noche|turno noche)\b/.test(lowerNorm);
+    const timeWindow = wantsAfternoon ? 'tarde' : (wantsMorning ? 'manana' : (wantsEvening ? 'noche' : null));
+    const windowLabels = { manana: 'la mañana', tarde: 'la tarde', noche: 'la noche' };
+
+    const available = sc.items.filter((it) => state.stock[it.id]);
+    const paused = sc.items.filter((it) => !state.stock[it.id]);
+    const matchedAvail = getItemMatches(available, lowerNorm);
+    const matchedPaused = getItemMatches(paused, lowerNorm);
 
     if (asksReceipt) {
       const refNum = `${wallet.prefix}-${Math.floor(100000 + Math.random() * 899999)}`;
@@ -305,7 +335,7 @@
         text: `Acá tenés el QR para abonar ${formatArs(sc.defaultAmount)} por ${wallet.label} (Alias: ${sc.alias}). Apenas transfieras, enviame el comprobante y lo valido en el acto.`,
         time: nowTime(),
       });
-    } else if (asksHours || asksLocation || asksDelivery) {
+    } else if ((asksHours || asksLocation || asksDelivery) && !(matchedAvail.length > 0 && asksPrice)) {
       const parts = [];
       if (asksHours) parts.push(`Horarios: ${sc.hours}`);
       if (asksLocation) parts.push(`Zona: ${sc.zone}`);
@@ -316,40 +346,93 @@
         text: `${parts.join('\n')}\n\nSi querés consultar disponibilidad o pedir el QR de seña, escribime.`,
         time: nowTime(),
       });
-    } else {
-      const available = sc.items.filter((it) => state.stock[it.id]);
-      const paused = sc.items.filter((it) => !state.stock[it.id]);
-      const askedPaused = findPausedMatch(paused, lowerNorm);
+    } else if (matchedAvail.length === 0 && matchedPaused.length > 0) {
+      const askedPaused = matchedPaused[0];
+      const alt = available.length > 0
+        ? available.map((a) => `${a.name} (${itemPriceText(a)})`).join(' / ')
+        : 'Por ahora no quedan opciones activas hoy.';
+      state.messages.push({
+        from: 'bot',
+        type: 'text',
+        text: `${askedPaused.name} está pausado en este momento por cupo o stock. Actualmente sí tengo disponible: ${alt}.`,
+        time: nowTime(),
+      });
+    } else if (matchedAvail.length > 0) {
+      const directList = matchedAvail.map((a) => `- ${a.name}: ${itemPriceText(a)}`).join('\n');
+      const windowMatched = timeWindow ? matchedAvail.filter((a) => matchesTimeWindow(a, timeWindow)) : [];
+      const hasTimedItems = available.some((a) => extractSlotMinutes(a.name) !== null);
+      let replyHead = asksPrice ? 'Acá tenés el valor y la disponibilidad:' : 'Sí, tengo disponible:';
+      let extraNote = '';
 
-      if (askedPaused) {
-        const alt = available.length > 0
-          ? available.map((a) => `${a.name} (${itemPriceText(a)})`).join(' / ')
-          : 'Por ahora no quedan opciones activas hoy.';
+      if (timeWindow && hasTimedItems) {
+        if (windowMatched.length > 0) {
+          replyHead = `Sí, para ${windowLabels[timeWindow]} tengo disponible:`;
+          const otherWindow = available.filter(
+            (a) => matchesTimeWindow(a, timeWindow) && !windowMatched.some((w) => w.id === a.id)
+          );
+          if (otherWindow.length > 0) {
+            extraNote = `\n\nTambién hay lugar a ${windowLabels[timeWindow]} en: ${otherWindow.map((o) => `${o.name} (${itemPriceText(o)})`).join(', ')}.`;
+          }
+        } else {
+          replyHead = `No tengo ese horario puntual a ${windowLabels[timeWindow]}, pero sí está activo:`;
+        }
+      }
+
+      const shownList = windowMatched.length > 0
+        ? windowMatched.map((a) => `- ${a.name}: ${itemPriceText(a)}`).join('\n')
+        : directList;
+      const pausedMatchNote = matchedPaused.length > 0
+        ? `\n(Pausado ahora: ${matchedPaused.map((p) => p.name.split(' (')[0]).join(', ')})`
+        : '';
+
+      const depositHint = (matchedAvail.length === 1 && matchedAvail[0].price && sc.defaultAmount > matchedAvail[0].price)
+        ? 'Si querés confirmar, pedime el QR para la seña.'
+        : `Si querés confirmar, pedime el QR para la seña (${formatArs(sc.defaultAmount)}).`;
+
+      state.messages.push({
+        from: 'bot',
+        type: 'text',
+        text: `${replyHead}\n${shownList}${pausedMatchNote}${extraNote}\n\n${depositHint}`,
+        time: nowTime(),
+      });
+    } else if (timeWindow && available.some((a) => extractSlotMinutes(a.name) !== null)) {
+      const slotItems = available.filter((a) => matchesTimeWindow(a, timeWindow));
+      if (slotItems.length > 0) {
+        const listText = slotItems.map((a) => `- ${a.name}: ${itemPriceText(a)}`).join('\n');
         state.messages.push({
           from: 'bot',
           type: 'text',
-          text: `${askedPaused.name} está pausado en este momento por cupo o stock. Actualmente sí tengo disponible: ${alt}.`,
-          time: nowTime(),
-        });
-      } else if (available.length === 0) {
-        state.messages.push({
-          from: 'bot',
-          type: 'text',
-          text: 'En este momento el dueño pausó todas las opciones del día. Dejame tu consulta y te avisamos apenas se libere cupo.',
+          text: `Para ${windowLabels[timeWindow]} tengo disponible:\n${listText}\n\nSi querés reservar, pedime el QR para la seña (${formatArs(sc.defaultAmount)}).`,
           time: nowTime(),
         });
       } else {
-        const listText = available.map((a) => `- ${a.name}: ${itemPriceText(a)}`).join('\n');
-        const pausedNote = paused.length > 0
-          ? `\n(Pausado ahora: ${paused.map((p) => p.name.split(' (')[0]).join(', ')})`
-          : '';
+        const alt = available.map((a) => `${a.name} (${itemPriceText(a)})`).join(' / ');
         state.messages.push({
           from: 'bot',
           type: 'text',
-          text: `Esto es lo disponible ahora mismo:\n${listText}${pausedNote}\n\nSi querés confirmar, pedime el QR de pago.`,
+          text: `No quedan turnos libres para ${windowLabels[timeWindow]} en este momento. En otras franjas tengo: ${alt}.`,
           time: nowTime(),
         });
       }
+    } else if (available.length === 0) {
+      state.messages.push({
+        from: 'bot',
+        type: 'text',
+        text: 'En este momento el dueño pausó todas las opciones del día. Dejame tu consulta y te avisamos apenas se libere cupo.',
+        time: nowTime(),
+      });
+    } else {
+      const listText = available.map((a) => `- ${a.name}: ${itemPriceText(a)}`).join('\n');
+      const pausedNote = paused.length > 0
+        ? `\n(Pausado ahora: ${paused.map((p) => p.name.split(' (')[0]).join(', ')})`
+        : '';
+      const heading = asksPrice ? 'Estos son los precios disponibles ahora:' : 'Esto es lo disponible ahora mismo:';
+      state.messages.push({
+        from: 'bot',
+        type: 'text',
+        text: `${heading}\n${listText}${pausedNote}\n\nSi querés confirmar, pedime el QR de pago.`,
+        time: nowTime(),
+      });
     }
 
     track('wa_sim_message', state.scenarioKey);

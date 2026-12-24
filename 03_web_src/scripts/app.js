@@ -40,7 +40,7 @@
   };
 
   const COOKIE_KEY = 'codigopropio_cookie_v1';
-  const DRAFT_KEY = 'codigopropio_quote_v1';
+  const DRAFT_KEY = 'codigopropio_quote_v2';
 
   const roundK = (v) => Math.round(v / 1000) * 1000;
   const formatArs = (v) => new Intl.NumberFormat('es-AR', {

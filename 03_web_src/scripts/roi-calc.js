@@ -83,8 +83,8 @@
 
   function getOneTimeInvestment(sc) {
     const pkg = (cfg.packages || []).find((p) => p.id === sc.packageId);
-    const baseMin = pkg ? pkg.baseUsdMin : 340;
-    const baseMax = pkg ? pkg.baseUsdMax : 590;
+    const baseMin = pkg ? pkg.baseUsdMin : 165;
+    const baseMax = pkg ? pkg.baseUsdMax : 280;
     let addMin = 0;
     let addMax = 0;
     (sc.addons || []).forEach((id) => {

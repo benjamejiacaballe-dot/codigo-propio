@@ -46,47 +46,47 @@ const PACKAGES = Object.freeze({
   landing: {
     id: 'landing',
     name: 'Landing Page de conversión',
-    baseUsdMin: 110,
-    baseUsdMax: 190,
+    baseUsdMin: 55,
+    baseUsdMax: 95,
     timeline: 'Propuesta en 24 h / Primer entregable en 15 días',
   },
   sitio_completo: {
     id: 'sitio_completo',
     name: 'Sitio Web Completo a medida',
-    baseUsdMin: 220,
-    baseUsdMax: 380,
+    baseUsdMin: 110,
+    baseUsdMax: 185,
     timeline: 'Propuesta en 24 h / Primer entregable en 15 días',
   },
   tienda_3pasos: {
     id: 'tienda_3pasos',
     name: 'Tienda Online / Pedidos o Turnos en 3 pasos',
-    baseUsdMin: 340,
-    baseUsdMax: 590,
+    baseUsdMin: 165,
+    baseUsdMax: 280,
     timeline: 'Propuesta en 24 h / Primer entregable en 15 días',
   },
   whatsapp_ia: {
     id: 'whatsapp_ia',
     name: 'Automatización de WhatsApp con IA',
-    baseUsdMin: 140,
-    baseUsdMax: 280,
+    baseUsdMin: 70,
+    baseUsdMax: 140,
     timeline: 'Propuesta en 24 h / Flujo inicial en 10 a 15 días',
   },
   auditoria_seguridad: {
     id: 'auditoria_seguridad',
     name: 'Auditoría y rescate de seguridad',
-    baseUsdMin: 80,
-    baseUsdMax: 150,
+    baseUsdMin: 40,
+    baseUsdMax: 75,
     timeline: 'Diagnóstico en 24 h / Correcciones en 7 a 10 días',
   },
 });
 
 const ADDONS = Object.freeze({
-  whatsapp_bot: { id: 'whatsapp_bot', label: 'Agente IA de WhatsApp con QR y stock', usdMin: 110, usdMax: 190 },
-  turnero_online: { id: 'turnero_online', label: 'Turnero online con agenda y recordatorios', usdMin: 75, usdMax: 130 },
-  catalogo_vivo: { id: 'catalogo_vivo', label: 'Catálogo con filtros, talles y stock en vivo', usdMin: 65, usdMax: 115 },
-  mapa_custom: { id: 'mapa_custom', label: 'Mapa interactivo con colores de marca', usdMin: 35, usdMax: 60 },
-  seo_avanzado: { id: 'seo_avanzado', label: 'SEO técnico, Open Graph y analítica', usdMin: 45, usdMax: 75 },
-  identidad_redes: { id: 'identidad_redes', label: 'Kit de perfiles Facebook e Instagram', usdMin: 55, usdMax: 95 },
+  whatsapp_bot: { id: 'whatsapp_bot', label: 'Agente IA de WhatsApp con QR y stock', usdMin: 60, usdMax: 105 },
+  turnero_online: { id: 'turnero_online', label: 'Turnero online con agenda y recordatorios', usdMin: 40, usdMax: 70 },
+  catalogo_vivo: { id: 'catalogo_vivo', label: 'Catálogo con filtros, talles y stock en vivo', usdMin: 35, usdMax: 65 },
+  mapa_custom: { id: 'mapa_custom', label: 'Mapa interactivo con colores de marca', usdMin: 20, usdMax: 35 },
+  seo_avanzado: { id: 'seo_avanzado', label: 'SEO técnico, Open Graph y analítica', usdMin: 25, usdMax: 45 },
+  identidad_redes: { id: 'identidad_redes', label: 'Kit de perfiles Facebook e Instagram', usdMin: 30, usdMax: 55 },
 });
 
 const STAGES = Object.freeze({
@@ -388,22 +388,25 @@ app.get('/sitemap.xml', (req, res) => {
 });
 
 app.get('/privacidad', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-cache');
   res.sendFile(path.join(WEB_DIR, 'legal', 'privacidad.html'));
 });
 
 app.get('/terminos', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-cache');
   res.sendFile(path.join(WEB_DIR, 'legal', 'terminos.html'));
 });
 
 app.get('/cookies', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-cache');
   res.sendFile(path.join(WEB_DIR, 'legal', 'cookies.html'));
 });
 
 app.use(express.static(WEB_DIR, {
   extensions: ['html'],
-  maxAge: IS_PROD ? '7d' : 0,
+  maxAge: 0,
   setHeaders(res, filePath) {
-    if (filePath.endsWith('.html')) {
+    if (/\.(html|css|js)$/i.test(filePath)) {
       res.setHeader('Cache-Control', 'no-cache');
     } else if (/\.(webp|jpg|jpeg|png|svg|woff2)$/i.test(filePath)) {
       res.setHeader('Cache-Control', 'public, max-age=604800, immutable');
@@ -417,6 +420,7 @@ app.use((req, res) => {
   }
   const notFoundPath = path.join(WEB_DIR, '404.html');
   if (fs.existsSync(notFoundPath)) {
+    res.setHeader('Cache-Control', 'no-cache');
     return res.status(404).sendFile(notFoundPath);
   }
   return res.status(404).type('text/plain').send('Página no encontrada.');

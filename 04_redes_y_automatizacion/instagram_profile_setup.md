@@ -27,7 +27,7 @@ Pedí tu diagnóstico en el enlace:
 ## 5. Primeras 6 Ideas de Contenido
 1. Carrusel: *"El 90 % de las empresas paga licencias mensuales por software que no se adapta a su negocio"*.
 2. Reel / Post: *"El riesgo oculto de contratar al programador más barato (y qué exigir desde el día 1)"*.
-3. Caso real de muestra: Mostrar **Forja y Veta** como demo propia real de diseño industrial sin clichés de IA, cotizador en 3 pasos y mapa personalizado gratis.
+3. Caso real de muestra: Mostrar **Hotel Valle Calchaquí** como demo propia de hotelería y excursiones NOA sin clichés de IA, selector de habitaciones/excursiones en ARS/USD y mapa personalizado gratis.
 4. Post técnico simple: *"3 señales de que tu web deja pasar datos sin protección (API keys, sin rate limit, formularios sin filtro)"*.
 5. Post WhatsApp automático: *"Cómo dejar de perder ventas a las 12:30 con respuestas instantáneas, QR y pausa de stock"*.
 6. Comparativa Landing Page vs Sitio Web Completo: *"¿Necesitás un vendedor puntual o tu local completo en internet?"*
