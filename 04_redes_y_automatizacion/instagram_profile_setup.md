@@ -20,7 +20,7 @@ Pedí tu diagnóstico en el enlace:
 ## 4. Las 5 Historias Destacadas
 1. **Servicios** — Landing Page, Sitio Web Completo, Tienda Online 3 pasos, Automatización WhatsApp (QR + stock) y Auditoría de seguridad.
 2. **A medida vs Enlatado** — Cuadro visual comparando software enlatado (licencias mensuales), freelancer barato (riesgo de perder acceso) y desarrollo propio.
-3. **Cómo contratar** — Propuesta en 24 h → Repositorio a tu nombre día 1 → Primer entregable funcional en 15 días → Control total.
+3. **Cómo contratar** — Propuesta en 24 h -> Repositorio a tu nombre día 1 -> Primer entregable funcional en 15 días -> Control total.
 4. **Garantías** — Los 10 controles de seguridad y checklist de 20 puntos previos a publicación (y luego ir sumando **Reseñas** reales).
 5. **Preguntas** — ¿El código queda a mi nombre? (Sí). ¿Pago abonos mensuales por la web? (No, solo hosting/dominio si aplica). ¿Cuándo conviene Landing vs Sitio Completo?
 

@@ -9,7 +9,7 @@
   },
   "scripts": {
     "start": "node server.js",
-    "check": "node --check server.js && node --check 03_web_src/scripts/siteConfig.js && node --check 03_web_src/scripts/demos.js && node --check 03_web_src/scripts/whatsapp-sim.js && node --check 03_web_src/scripts/app.js && node --check 03_web_src/mapa/salta-map.js"
+    "check": "node --check server.js && node --check 03_web_src/scripts/siteConfig.js && node --check 03_web_src/scripts/demos.js && node --check 03_web_src/scripts/whatsapp-sim.js && node --check 03_web_src/scripts/roi-calc.js && node --check 03_web_src/scripts/app.js && node --check 03_web_src/mapa/salta-map.js"
   },
   "dependencies": {
     "compression": "^1.8.0",

@@ -3,10 +3,10 @@
 ## 1. Configuración Base
 - **Nombre de la página:** `Código Propio | Diseño web a medida`
 - **Usuario:** `@codigopropio`
-- **Categorías:** `Servicio de diseño web` · `Empresa de software`
+- **Categorías:** `Servicio de diseño web` | `Empresa de software`
 - **Foto de perfil:** `03_web_src/assets/ig-avatar.png` (`1080×1080`)
 - **Portada:** `03_web_src/assets/fb-cover.jpg` (`851×315`)
-- **Botón principal (CTA):** `Más información` → enlace único a la web (o WhatsApp cuando se configure el número).
+- **Botón principal (CTA):** `Más información` -> enlace único a la web (o WhatsApp cuando se configure el número).
 - **Área de servicio:** Salta Capital, Argentina (y proyectos remotos para toda Argentina y Latam).
 
 ## 2. Información Corta

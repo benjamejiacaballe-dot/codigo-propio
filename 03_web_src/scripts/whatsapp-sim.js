@@ -1,9 +1,9 @@
 /**
- * Simulador en vivo del agente automático de WhatsApp (Video 5):
- * 1) Respuesta instantánea con menú/catálogo y precios exactos
+ * Simulador en vivo del agente automático de WhatsApp (6 rubros):
+ * 1) Respuesta instantánea con menú/catálogo, horarios, zona y envíos/visitas
  * 2) Envío de QR de pago
- * 3) Detección de comprobantes de pago con tarjeta de revisión para el dueño
- * 4) Control de stock en un toque (Ofrecido / Pausado) sincronizado con la IA
+ * 3) Detección de comprobantes con selector de billetera (Mercado Pago / Transferencia / MODO)
+ * 4) Control de stock o cupos en un toque (Ofrecido / Pausado) sincronizado con la IA
  */
 (() => {
   'use strict';
@@ -14,12 +14,21 @@
     maximumFractionDigits: 0,
   }).format(v);
 
+  const WALLETS = {
+    mp: { id: 'mp', label: 'Mercado Pago', prefix: 'MP' },
+    transferencia: { id: 'transferencia', label: 'Transferencia Bancaria', prefix: 'TB' },
+    modo: { id: 'modo', label: 'MODO', prefix: 'MODO' },
+  };
+
   const SCENARIOS = {
     restaurante: {
       name: 'Brasa Norte',
       subtitle: 'Atención automática 24 h',
       alias: 'brasa.norte.salta',
       defaultAmount: 18500,
+      hours: 'Martes a Domingo, de 12:00 a 15:30 y de 20:00 a 23:30.',
+      zone: 'Salta Centro (calle Balcarce al 400).',
+      deliveryInfo: 'Retiro en local sin cargo ($0), envío Salta Centro $2.800 y Tres Cerritos $3.500.',
       items: [
         { id: 'bife', name: 'Bife de chorizo con papas', price: 18500, active: true },
         { id: 'empanadas', name: 'Docena de empanadas salteñas', price: 16200, active: true },
@@ -28,16 +37,20 @@
       ],
       quickPrompts: [
         '¿Qué hay disponible hoy?',
+        '¿Hacen envío y qué horario tienen?',
         'Pasame el QR para pagar',
         'Simular envío de comprobante',
       ],
-      greeting: 'Hola, soy el asistente automático de Brasa Norte. Consultame el menú disponible hoy, horarios o pedí el QR para confirmar tu pedido.',
+      greeting: 'Hola, soy el asistente automático de Brasa Norte. Consultame el menú disponible hoy, horarios, envíos o pedí el QR para confirmar tu pedido.',
     },
     ropa: {
       name: 'Norte Crudo',
       subtitle: 'Stock sincronizado en vivo',
       alias: 'norte.crudo.ar',
       defaultAmount: 62000,
+      hours: 'Lunes a Sábado, de 10:00 a 13:30 y de 17:00 a 21:00.',
+      zone: 'Salta Centro (galería céntrica sobre calle Caseros).',
+      deliveryInfo: 'Retiro en local sin cargo, moto en Salta Capital $3.000 y envíos al interior. 10 % OFF pagando por transferencia.',
       items: [
         { id: 'denim', name: 'Campera denim crudo (S / M)', price: 78500, active: true },
         { id: 'sobrecamisa', name: 'Sobrecamisa pesada (S / M / L)', price: 62000, active: true },
@@ -46,6 +59,7 @@
       ],
       quickPrompts: [
         '¿Qué prendas tenés en stock?',
+        '¿Dónde quedan y hacen envíos?',
         'Pasame el QR para reservar',
         'Simular envío de comprobante',
       ],
@@ -56,23 +70,96 @@
       subtitle: 'Pre-presupuesto automático',
       alias: 'forja.veta.salta',
       defaultAmount: 120000,
+      hours: 'Lunes a Sábado, de 09:00 a 18:00 con turno previo.',
+      zone: 'Sin local ni taller al público: trabajos a domicilio en Salta Capital y zonas cercanas.',
+      deliveryInfo: 'Entregamos e instalamos en domicilio con visita técnica previa (no hacemos puertas ni portones).',
       items: [
-        { id: 'mesas', name: 'Mesas a medida (desde)', price: 546000, active: true },
-        { id: 'escritorios', name: 'Escritorios hierro/madera (desde)', price: 375000, active: true },
-        { id: 'soldadura', name: 'Soldadura a domicilio (desde)', price: 77000, active: true },
-        { id: 'pergolas', name: 'Agenda estructuras grandes', price: 989000, active: false },
+        { id: 'mesas', name: 'Mesas comedor a medida (desde)', price: 546000, active: true },
+        { id: 'escritorios', name: 'Escritorios hierro y madera (desde)', price: 375000, active: true },
+        { id: 'bibliotecas', name: 'Bibliotecas a medida (desde)', price: 443000, active: true },
+        { id: 'soldadura', name: 'Soldadura a domicilio (desde)', price: 77000, active: false },
       ],
       quickPrompts: [
         '¿Qué trabajos están tomando?',
+        '¿En qué zona de Salta trabajan?',
         'Pasame el QR para la seña',
         'Simular envío de comprobante',
       ],
       greeting: 'Hola, soy el asistente de Forja y Veta en Salta Capital. Recordá que no hacemos puertas ni portones. Consultame rubros disponibles o cómo reservar fecha.',
     },
+    consultorio: {
+      name: 'Clínica Salta Norte',
+      subtitle: 'Turnos y obras sociales',
+      alias: 'clinica.salta.norte',
+      defaultAmount: 15000,
+      hours: 'Lunes a Viernes, de 08:30 a 20:00. Sábados de 09:00 a 13:00.',
+      zone: 'Tres Cerritos, Salta Capital.',
+      deliveryInfo: 'Atención con turno previo. Aceptamos IPS Salta, OSDE, Swiss Medical y Particular.',
+      items: [
+        { id: 'odonto', name: 'Odontología — Hoy 16:30', price: 24000, active: true },
+        { id: 'clinica', name: 'Clínica Médica — Mañana 10:30', price: 19000, active: true },
+        { id: 'kine', name: 'Kinesiología — Mañana 15:00', price: 18000, active: true },
+        { id: 'derma', name: 'Dermatología — Jueves 18:00', price: 28000, active: false },
+      ],
+      quickPrompts: [
+        '¿Qué turnos hay hoy y mañana?',
+        '¿Qué obras sociales aceptan?',
+        'Pasame el QR de la seña',
+        'Simular envío de comprobante',
+      ],
+      greeting: 'Hola, te comunicaste con Clínica Salta Norte. Te paso turnos libres por especialidad, obras sociales o el QR para confirmar tu lugar.',
+    },
+    inmobiliaria: {
+      name: 'Cerro & Valle',
+      subtitle: 'Visitas y alquileres en Salta',
+      alias: 'cerro.valle.salta',
+      defaultAmount: 50000,
+      hours: 'Lunes a Viernes, de 09:00 a 18:30. Sábados de 09:30 a 13:00.',
+      zone: 'Salta Capital (Tres Cerritos, Grand Bourg, Centro y San Lorenzo).',
+      deliveryInfo: 'Coordinamos visitas presenciales en el día o videollamada para consultas desde otra provincia.',
+      items: [
+        { id: 'depto_tc', name: 'Alq. Depto Tres Cerritos (mes)', price: 716000, active: true },
+        { id: 'semi_centro', name: 'Alq. Semipiso Centro Belgrano (mes)', price: 580000, active: true },
+        { id: 'casa_gb', name: 'Venta Casa Grand Bourg', priceLabel: 'USD 138.000', active: true },
+        { id: 'chalet_sl', name: 'Venta Chalet San Lorenzo', priceLabel: 'USD 185.000', active: false },
+      ],
+      quickPrompts: [
+        '¿Qué propiedades tenés disponibles?',
+        '¿Cómo coordinar una visita?',
+        'Pasame el QR para reservar',
+        'Simular envío de comprobante',
+      ],
+      greeting: 'Hola, soy el asistente de Cerro & Valle Inmobiliaria. Consultame alquileres o ventas por barrio en Salta, coordiná visita o reservá con QR.',
+    },
+    barberia: {
+      name: 'Oficio & Navaja',
+      subtitle: 'Turnos y señas al instante',
+      alias: 'oficio.navaja.salta',
+      defaultAmount: 9000,
+      hours: 'Martes a Sábado, de 10:00 a 20:30 de corrido.',
+      zone: 'Salta Centro (a dos cuadras de Plaza 9 de Julio).',
+      deliveryInfo: 'Turnos puntuales de 15 a 55 minutos. Seña del 50 % por QR para congelar el horario con tu barbero.',
+      items: [
+        { id: 'corte_mateo', name: 'Corte clásico — Mateo 16:00', price: 12000, active: true },
+        { id: 'combo_lucas', name: 'Combo completo — Lucas 17:30', price: 18000, active: true },
+        { id: 'barba_franco', name: 'Perfilado barba — Franco 18:15', price: 8500, active: true },
+        { id: 'express_mateo', name: 'Turno noche — Mateo 20:00', price: 12000, active: false },
+      ],
+      quickPrompts: [
+        '¿Qué turnos y precios hay hoy?',
+        '¿Horarios y dónde quedan?',
+        'Pasame el QR de la seña',
+        'Simular envío de comprobante',
+      ],
+      greeting: 'Hola, te atiendo desde Oficio & Navaja. Elegí servicio, chequeá horarios libres con Mateo, Lucas o Franco y congelá el turno con seña por QR.',
+    },
   };
+
+  const STOP_WORDS = new Set(['para', 'como', 'desde', 'turno', 'hoy', 'mes', 'alq', 'venta', 'combo', 'completo']);
 
   const state = {
     scenarioKey: 'restaurante',
+    walletId: 'mp',
     stock: {},
     messages: [],
     pendingReceipt: null,
@@ -83,6 +170,14 @@
     if (className) node.className = className;
     if (text !== undefined && text !== null) node.textContent = text;
     return node;
+  }
+
+  function itemPriceText(it) {
+    return it.priceLabel || formatArs(it.price);
+  }
+
+  function strip(s) {
+    return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   }
 
   function track(event, detail) {
@@ -99,13 +194,16 @@
     return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
   }
 
-  function initScenario(key) {
+  function initScenario(key, preserveStock = false) {
     const sc = SCENARIOS[key];
+    if (!sc) return;
     state.scenarioKey = key;
-    state.stock = {};
-    sc.items.forEach((it) => {
-      state.stock[it.id] = it.active;
-    });
+    if (!preserveStock) {
+      state.stock = {};
+      sc.items.forEach((it) => {
+        state.stock[it.id] = it.active;
+      });
+    }
     state.pendingReceipt = null;
     state.messages = [
       { from: 'bot', type: 'text', text: sc.greeting, time: nowTime() },
@@ -124,11 +222,10 @@
     svg.style.padding = '8px';
     svg.style.borderRadius = '8px';
 
-    // Matriz geométrica limpia con esquinas de QR reales
     const cells = [
-      [0,0,7,7],[1,1,5,5],[2,2,3,3],
-      [14,0,7,7],[15,1,5,5],[16,2,3,3],
-      [0,14,7,7],[1,15,5,5],[2,16,3,3],
+      [0, 0, 7, 7], [1, 1, 5, 5], [2, 2, 3, 3],
+      [14, 0, 7, 7], [15, 1, 5, 5], [16, 2, 3, 3],
+      [0, 14, 7, 7], [1, 15, 5, 5], [2, 16, 3, 3],
     ];
     const u = 120 / 21;
     cells.forEach(([x, y, w, h], idx) => {
@@ -140,12 +237,11 @@
       r.setAttribute('fill', idx % 3 === 1 ? '#FFFFFF' : '#080808');
       svg.appendChild(r);
     });
-    // Patrón determinista central (sin aspecto aleatorio roto)
     const dots = [
-      [9,1],[11,1],[9,3],[10,4],[12,3],[9,6],[11,6],[8,8],[10,8],[12,8],[14,9],[16,9],[18,9],
-      [9,10],[11,10],[13,11],[15,10],[17,12],[19,10],[9,13],[10,14],[12,13],[14,14],[16,13],
-      [18,15],[20,14],[9,16],[11,17],[13,16],[15,18],[17,17],[19,19],[10,19],[12,20],[14,19],
-      [1,9],[3,9],[5,10],[2,11],[4,12],[6,11],[16,16],[18,18],[14,17],
+      [9, 1], [11, 1], [9, 3], [10, 4], [12, 3], [9, 6], [11, 6], [8, 8], [10, 8], [12, 8], [14, 9], [16, 9], [18, 9],
+      [9, 10], [11, 10], [13, 11], [15, 10], [17, 12], [19, 10], [9, 13], [10, 14], [12, 13], [14, 14], [16, 13],
+      [18, 15], [20, 14], [9, 16], [11, 17], [13, 16], [15, 18], [17, 17], [19, 19], [10, 19], [12, 20], [14, 19],
+      [1, 9], [3, 9], [5, 10], [2, 11], [4, 12], [6, 11], [16, 16], [18, 18], [14, 17],
     ];
     dots.forEach(([cx, cy]) => {
       const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
@@ -159,21 +255,37 @@
     return svg;
   }
 
+  function findPausedMatch(paused, lowerNorm) {
+    return paused.find((p) => {
+      const words = strip(p.name)
+        .split(/[^a-z0-9]+/)
+        .filter((w) => w.length >= 4 && !STOP_WORDS.has(w));
+      return words.some((w) => lowerNorm.includes(w));
+    });
+  }
+
   function handleUserMessage(rawText) {
     const sc = SCENARIOS[state.scenarioKey];
+    const wallet = WALLETS[state.walletId] || WALLETS.mp;
     const clean = String(rawText || '').trim().slice(0, 220);
     if (!clean) return;
 
     state.messages.push({ from: 'user', type: 'text', text: clean, time: nowTime() });
-    const lower = clean.toLowerCase();
+    const lowerNorm = strip(clean);
 
-    if (lower.includes('comprobante') || lower.includes('pagué') || lower.includes('pague') || lower.includes('transferí')) {
-      const refNum = `MP-${Math.floor(100000 + Math.random() * 899999)}`;
+    const asksReceipt = lowerNorm.includes('comprobante') || lowerNorm.includes('pague') || lowerNorm.includes('transferi');
+    const asksQr = lowerNorm.includes('qr') || lowerNorm.includes('pagar') || lowerNorm.includes('alias') || lowerNorm.includes('sena') || lowerNorm.includes('reservar');
+    const asksHours = lowerNorm.includes('horario') || lowerNorm.includes('hora') || lowerNorm.includes('abren') || lowerNorm.includes('atienden') || lowerNorm.includes('dias') || lowerNorm.includes('sabado') || lowerNorm.includes('domingo') || lowerNorm.includes('cuando');
+    const asksLocation = lowerNorm.includes('donde') || lowerNorm.includes('direccion') || lowerNorm.includes('ubicacion') || lowerNorm.includes('zona') || lowerNorm.includes('salta') || lowerNorm.includes('barrio') || lowerNorm.includes('quedan');
+    const asksDelivery = lowerNorm.includes('envio') || lowerNorm.includes('delivery') || lowerNorm.includes('retiro') || lowerNorm.includes('visita') || lowerNorm.includes('obra social') || lowerNorm.includes('obras sociales') || lowerNorm.includes('ips') || lowerNorm.includes('osde') || lowerNorm.includes('swiss') || lowerNorm.includes('cobertura');
+
+    if (asksReceipt) {
+      const refNum = `${wallet.prefix}-${Math.floor(100000 + Math.random() * 899999)}`;
       const amount = sc.defaultAmount;
       const dateStr = `23/12/2026 ${nowTime()}`;
       state.pendingReceipt = {
         amount,
-        bank: 'Mercado Pago',
+        bank: wallet.label,
         reference: refNum,
         date: dateStr,
         confirmed: false,
@@ -181,28 +293,37 @@
       state.messages.push({
         from: 'bot',
         type: 'text',
-        text: `Recibí tu comprobante por ${formatArs(amount)} (Ref. ${refNum}, Mercado Pago). Ya envié los datos extraídos al dueño para confirmar acreditación y dejarte el pedido listo.`,
+        text: `Recibí tu comprobante por ${formatArs(amount)} (Ref. ${refNum}, ${wallet.label}). Ya envié los datos extraídos al dueño para confirmar acreditación.`,
         time: nowTime(),
       });
-    } else if (lower.includes('qr') || lower.includes('pagar') || lower.includes('alias') || lower.includes('seña') || lower.includes('reservar')) {
+    } else if (asksQr) {
       state.messages.push({
         from: 'bot',
         type: 'qr',
         alias: sc.alias,
         amount: sc.defaultAmount,
-        text: `Acá tenés el QR para abonar ${formatArs(sc.defaultAmount)} (Alias: ${sc.alias}). Apenas transfieras, enviame la captura del comprobante y lo valido en el acto.`,
+        text: `Acá tenés el QR para abonar ${formatArs(sc.defaultAmount)} por ${wallet.label} (Alias: ${sc.alias}). Apenas transfieras, enviame el comprobante y lo valido en el acto.`,
+        time: nowTime(),
+      });
+    } else if (asksHours || asksLocation || asksDelivery) {
+      const parts = [];
+      if (asksHours) parts.push(`Horarios: ${sc.hours}`);
+      if (asksLocation) parts.push(`Zona: ${sc.zone}`);
+      if (asksDelivery) parts.push(sc.deliveryInfo);
+      state.messages.push({
+        from: 'bot',
+        type: 'text',
+        text: `${parts.join('\n')}\n\nSi querés consultar disponibilidad o pedir el QR de seña, escribime.`,
         time: nowTime(),
       });
     } else {
       const available = sc.items.filter((it) => state.stock[it.id]);
       const paused = sc.items.filter((it) => !state.stock[it.id]);
-      const strip = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-      const lowerNorm = strip(clean);
-      const askedPaused = paused.find((p) => lowerNorm.includes(strip(p.name.split(' ')[0])));
+      const askedPaused = findPausedMatch(paused, lowerNorm);
 
       if (askedPaused) {
         const alt = available.length > 0
-          ? available.map((a) => `${a.name} (${formatArs(a.price)})`).join(' / ')
+          ? available.map((a) => `${a.name} (${itemPriceText(a)})`).join(' / ')
           : 'Por ahora no quedan opciones activas hoy.';
         state.messages.push({
           from: 'bot',
@@ -214,13 +335,13 @@
         state.messages.push({
           from: 'bot',
           type: 'text',
-          text: 'En este momento el dueño pausó todas las opciones del día. Dejame tu consulta y te avisamos apenas se libere stock.',
+          text: 'En este momento el dueño pausó todas las opciones del día. Dejame tu consulta y te avisamos apenas se libere cupo.',
           time: nowTime(),
         });
       } else {
-        const listText = available.map((a) => `- ${a.name}: ${formatArs(a.price)}`).join('\n');
+        const listText = available.map((a) => `- ${a.name}: ${itemPriceText(a)}`).join('\n');
         const pausedNote = paused.length > 0
-          ? `\n(No disponible ahora: ${paused.map((p) => p.name.split(' (')[0]).join(', ')})`
+          ? `\n(Pausado ahora: ${paused.map((p) => p.name.split(' (')[0]).join(', ')})`
           : '';
         state.messages.push({
           from: 'bot',
@@ -249,12 +370,15 @@
     if (titleEl) titleEl.textContent = sc.name;
     if (subEl) subEl.textContent = sc.subtitle;
 
+    document.querySelectorAll('[data-wa-wallet]').forEach((btn) => {
+      btn.setAttribute('aria-pressed', btn.dataset.waWallet === state.walletId ? 'true' : 'false');
+    });
+
     if (log) {
-      log.innerHTML = '';
+      log.replaceChildren();
       state.messages.forEach((m) => {
         const bubble = el('div', `wa-bubble ${m.from === 'user' ? 'is-user' : 'is-bot'}`);
-        const txt = el('div', 'wa-bubble-text', m.text);
-        bubble.appendChild(txt);
+        bubble.appendChild(el('div', 'wa-bubble-text', m.text));
         if (m.type === 'qr') {
           const qrBox = el('div', 'wa-qr-card');
           qrBox.appendChild(buildQrSvg());
@@ -267,7 +391,7 @@
     }
 
     if (quick) {
-      quick.innerHTML = '';
+      quick.replaceChildren();
       sc.quickPrompts.forEach((q) => {
         const b = el('button', 'wa-quick-btn', q);
         b.type = 'button';
@@ -277,13 +401,13 @@
     }
 
     if (stockHost) {
-      stockHost.innerHTML = '';
+      stockHost.replaceChildren();
       sc.items.forEach((it) => {
         const active = Boolean(state.stock[it.id]);
         const row = el('div', 'wa-stock-row');
         const info = el('div');
         info.appendChild(el('strong', '', it.name));
-        info.appendChild(el('span', 'mono', formatArs(it.price)));
+        info.appendChild(el('span', 'mono', itemPriceText(it)));
 
         const toggle = el('button', `wa-toggle-btn${active ? ' is-on' : ''}`, active ? 'Ofrecido' : 'Pausado');
         toggle.type = 'button';
@@ -301,9 +425,9 @@
     }
 
     if (receiptHost) {
-      receiptHost.innerHTML = '';
+      receiptHost.replaceChildren();
       if (!state.pendingReceipt) {
-        receiptHost.appendChild(el('p', 'wa-receipt-empty', 'Tocá "Simular envío de comprobante" en el chat para ver cómo la IA extrae monto, banco, referencia y fecha.'));
+        receiptHost.appendChild(el('p', 'wa-receipt-empty', 'Tocá "Simular envío de comprobante" en el chat para ver cómo la IA extrae monto, billetera, referencia y fecha.'));
       } else {
         const r = state.pendingReceipt;
         const card = el('div', `wa-receipt-card${r.confirmed ? ' is-confirmed' : ''}`);
@@ -330,7 +454,7 @@
             state.messages.push({
               from: 'bot',
               type: 'text',
-              text: `Listo, acreditación confirmada (${r.reference}). Tu pedido quedó reservado y te avisamos apenas salga.`,
+              text: `Listo, acreditación confirmada vía ${r.bank} (${r.reference}). Tu reserva quedó registrada y te avisamos por acá.`,
               time: nowTime(),
             });
             render();
@@ -347,11 +471,30 @@
   function init() {
     document.querySelectorAll('[data-wa-scenario]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        if (!SCENARIOS[btn.dataset.waScenario]) return;
         document.querySelectorAll('[data-wa-scenario]').forEach((b) => {
           b.setAttribute('aria-pressed', b.dataset.waScenario === btn.dataset.waScenario ? 'true' : 'false');
         });
-        initScenario(btn.dataset.waScenario);
+        initScenario(btn.dataset.waScenario, false);
       });
+    });
+
+    document.querySelectorAll('[data-wa-wallet]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.waWallet;
+        if (!WALLETS[key]) return;
+        state.walletId = key;
+        if (state.pendingReceipt && !state.pendingReceipt.confirmed) {
+          const digits = state.pendingReceipt.reference.split('-').pop();
+          state.pendingReceipt.bank = WALLETS[key].label;
+          state.pendingReceipt.reference = `${WALLETS[key].prefix}-${digits}`;
+        }
+        render();
+      });
+    });
+
+    document.getElementById('wa-reset-btn')?.addEventListener('click', () => {
+      initScenario(state.scenarioKey, false);
     });
 
     const form = document.getElementById('wa-input-form');
@@ -363,7 +506,7 @@
       input.value = '';
     });
 
-    initScenario('restaurante');
+    initScenario('restaurante', false);
   }
 
   if (document.readyState === 'loading') {

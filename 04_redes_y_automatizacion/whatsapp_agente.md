@@ -18,7 +18,7 @@ Usás **un solo número nuevo de WhatsApp Business** para atender tanto **Códig
 > Respondé **1** o **2** para enviarte la info exacta.
 
 ## 3. Etiquetas de Código Propio en WhatsApp Business
-`CP Consulta nueva` · `CP Diagnóstico 24 h` · `CP Propuesta enviada` · `CP Entregable día 15` · `CP Publicado`
+`CP Consulta nueva` | `CP Diagnóstico 24 h` | `CP Propuesta enviada` | `CP Entregable día 15` | `CP Publicado`
 
 ## 4. Cómo Activar el Número en Cloud Run
 Cuando compres la línea nueva, configurás `WHATSAPP_NUMBER` (ej. `5493875123456`) y `WHATSAPP_DISPLAY` (ej. `+54 9 387 512-3456`) en los dos servicios de Google Cloud Run. Ambas webs lo detectan vía `/api/public-config` sin recompilar ni volver a subir código.

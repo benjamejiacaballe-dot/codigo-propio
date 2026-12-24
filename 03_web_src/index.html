@@ -12,7 +12,7 @@
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_AR">
   <meta property="og:title" content="Código Propio | Páginas web a medida y WhatsApp con IA">
-  <meta property="og:description" content="Probá ejemplos reales de restaurantes, locales de ropa, pastelería y carpintería, más un simulador de IA en WhatsApp con control de stock y QR.">
+  <meta property="og:description" content="Probá ejemplos interactivos de restaurantes, ropa, pastelería, carpintería, consultorios, gimnasios, inmobiliarias y barberías, simulador de WhatsApp con IA y calculadora de ahorro.">
   <meta property="og:url" content="https://codigopropio.cloud.run/">
   <meta property="og:image" content="https://codigopropio.cloud.run/assets/og-image.jpg">
   <meta name="twitter:card" content="summary_large_image">
@@ -88,10 +88,22 @@
             <button type="button" class="pill-btn" data-demo="ropa" aria-pressed="false">Local de ropa</button>
             <button type="button" class="pill-btn" data-demo="pasteleria" aria-pressed="false">Pastelería 3 pasos</button>
             <button type="button" class="pill-btn" data-demo="carpinteria" aria-pressed="false">Carpintería a medida</button>
+            <button type="button" class="pill-btn" data-demo="consultorio" aria-pressed="false">Consultorio médico</button>
+            <button type="button" class="pill-btn" data-demo="gimnasio" aria-pressed="false">Gimnasio y box</button>
+            <button type="button" class="pill-btn" data-demo="inmobiliaria" aria-pressed="false">Inmobiliaria</button>
+            <button type="button" class="pill-btn" data-demo="barberia" aria-pressed="false">Barbería y estética</button>
           </div>
           <div class="viewport-switch" role="group" aria-label="Cambiar tamaño de vista previa">
             <button type="button" class="pill-btn" data-demo-viewport="desktop" aria-pressed="true">Escritorio</button>
             <button type="button" class="pill-btn" data-demo-viewport="mobile" aria-pressed="false">Celular</button>
+          </div>
+        </div>
+
+        <div class="demo-brand-bar">
+          <label for="demo-custom-brand">Probá con el nombre de tu negocio</label>
+          <div class="demo-brand-controls">
+            <input type="text" id="demo-custom-brand" maxlength="36" autocomplete="off" placeholder="Ej. Tu marca o local">
+            <button type="button" class="pill-btn demo-reset-btn" id="demo-custom-reset">Restaurar</button>
           </div>
         </div>
 
@@ -123,7 +135,7 @@
       <div class="container">
         <div class="section-header">
           <h2 class="section-title">Cómo atiende la IA en tu WhatsApp</h2>
-          <p class="section-lead">Probá las 4 funciones reales: respuesta con precios exactos, envío de QR, lectura de comprobantes y pausa de stock en un toque.</p>
+          <p class="section-lead">Probá las funciones reales: catálogo con precios, horarios y zona, envío de QR, detección de comprobantes y pausa de stock o cupos en un toque.</p>
         </div>
 
         <div class="demo-toolbar">
@@ -131,6 +143,9 @@
             <button type="button" class="pill-btn" data-wa-scenario="restaurante" aria-pressed="true">Restaurante</button>
             <button type="button" class="pill-btn" data-wa-scenario="ropa" aria-pressed="false">Local de ropa</button>
             <button type="button" class="pill-btn" data-wa-scenario="carpinteria" aria-pressed="false">Carpintería</button>
+            <button type="button" class="pill-btn" data-wa-scenario="consultorio" aria-pressed="false">Consultorio</button>
+            <button type="button" class="pill-btn" data-wa-scenario="inmobiliaria" aria-pressed="false">Inmobiliaria</button>
+            <button type="button" class="pill-btn" data-wa-scenario="barberia" aria-pressed="false">Barbería</button>
           </div>
         </div>
 
@@ -147,18 +162,28 @@
             <div class="wa-quick-row" id="wa-quick-row"></div>
             <form class="wa-input-form" id="wa-input-form">
               <label for="wa-input-text" class="sr-only">Escribir mensaje de prueba</label>
-              <input type="text" id="wa-input-text" maxlength="200" placeholder="Escribí una pregunta o pedí el QR...">
+              <input type="text" id="wa-input-text" maxlength="200" placeholder="Escribí horario, zona, envío o pedí el QR...">
               <button type="submit" class="btn btn-primary" style="min-height: 42px; padding: 0.45rem 1.05rem; font-size: 0.86rem;">Enviar</button>
             </form>
           </div>
 
           <aside class="wa-owner-panel" aria-label="Panel del dueño en tiempo real">
-            <h3>Panel del dueño en vivo</h3>
-            <p>Pausá cualquier producto o cupo acá y volvé a preguntar en el chat: la IA deja de ofrecerlo al instante.</p>
+            <div class="wa-owner-head">
+              <div>
+                <h3>Panel del dueño en vivo</h3>
+                <p>Pausá cualquier opción acá y volvé a preguntar en el chat: la IA deja de ofrecerla al instante.</p>
+              </div>
+              <button type="button" class="wa-reset-btn" id="wa-reset-btn">Reiniciar conversación</button>
+            </div>
             <div id="wa-stock-list"></div>
 
             <div class="wa-receipt-section">
-              <h4>Detección de comprobantes</h4>
+              <h4>Billetera de cobro y comprobantes</h4>
+              <div class="wa-wallet-row" role="group" aria-label="Seleccionar billetera para el QR y comprobantes">
+                <button type="button" class="wa-wallet-btn" data-wa-wallet="mp" aria-pressed="true">Mercado Pago</button>
+                <button type="button" class="wa-wallet-btn" data-wa-wallet="transferencia" aria-pressed="false">Transferencia Bancaria</button>
+                <button type="button" class="wa-wallet-btn" data-wa-wallet="modo" aria-pressed="false">MODO</button>
+              </div>
               <div id="wa-receipt-box"></div>
             </div>
           </aside>
@@ -199,7 +224,7 @@
               </tr>
               <tr>
                 <td>Operación real</td>
-                <td>El 90 % de las empresas termina adaptándose a un molde ajeno.</td>
+                <td>La mayoría de los negocios termina adaptándose a un molde ajeno.</td>
                 <td>Plantillas repetidas que no resuelven las preguntas del cliente.</td>
                 <td class="is-highlight">Flujos diseñados para tu venta: menú, stock, talles o cotizador en 3 pasos.</td>
               </tr>
@@ -229,6 +254,140 @@
           <div class="rule-item">
             <strong>Sin licencias ocultas</strong>
             <p>Pagás por tu herramienta propia, no por alquilar funciones que nunca usás.</p>
+          </div>
+        </div>
+
+        <div class="market-ref" aria-label="Referencia de mercado en Salta y Argentina">
+          <div class="market-ref-head">
+            <h3>Referencia de mercado en Salta y Argentina (Dic. 2026)</h3>
+            <p>Valores reales de referencia para comparar pago único propio contra plataformas enlatadas y abonos mensuales.</p>
+          </div>
+          <div class="market-ref-grid">
+            <div class="market-ref-item">
+              <strong>Landing pages en AR</strong>
+              <span class="mono">$150.000 a $500.000</span>
+              <p>Rango habitual en agencias y freelancers locales.</p>
+            </div>
+            <div class="market-ref-item">
+              <strong>Tiendas online a medida</strong>
+              <span class="mono">$400.000 a $1.300.000+</span>
+              <p>Según catálogo, filtros e integraciones de entrega.</p>
+            </div>
+            <div class="market-ref-item">
+              <strong>Plataformas enlatadas</strong>
+              <span class="mono">$11.990 a $84.999/mes</span>
+              <p>Tiendanube Esencial $29.999 o Impulso $84.999 (+2 % por venta sin Pago Nube); Empretienda desde $11.990/mes; bots desde USD 49/mes.</p>
+            </div>
+            <div class="market-ref-item is-own">
+              <strong>Código Propio</strong>
+              <span class="mono">Pago único sin licencia</span>
+              <p>Código 100 % tuyo desde el día 1. Solo dominio y hosting si aplica.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="roi-calc" id="roi-calc" aria-label="Calculadora comparativa de costo a 12 y 24 meses">
+          <div class="roi-head">
+            <div>
+              <h3>Calculá cuánto pagás en 12 y 24 meses</h3>
+              <p>Compará el costo acumulado de alquilar plataformas y abonos mensuales frente a la inversión única de Código Propio.</p>
+            </div>
+            <div class="tab-row" role="group" aria-label="Escenarios rápidos de la calculadora">
+              <button type="button" class="pill-btn" data-roi-scenario="tienda" aria-pressed="true">Tienda Online</button>
+              <button type="button" class="pill-btn" data-roi-scenario="restaurante" aria-pressed="false">Restaurante / Pedidos</button>
+              <button type="button" class="pill-btn" data-roi-scenario="consultorio" aria-pressed="false">Consultorio / Turnos</button>
+              <button type="button" class="pill-btn" data-roi-scenario="web_whatsapp" aria-pressed="false">Web + WhatsApp IA</button>
+            </div>
+          </div>
+
+          <div class="roi-grid">
+            <div class="roi-controls">
+              <div class="field">
+                <label for="roi-plan">Plan mensual de plataforma actual</label>
+                <select id="roi-plan" class="roi-select">
+                  <option value="0">Sin plataforma ($0 / mes)</option>
+                  <option value="30000">Básico ($30.000 / mes)</option>
+                  <option value="85000" selected>Intermedio ($85.000 / mes)</option>
+                  <option value="260000">Escala ($260.000 / mes)</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <div class="roi-slider-head">
+                  <label for="roi-sales">Ventas online estimadas por mes</label>
+                  <span class="mono" id="roi-sales-val">$2.500.000</span>
+                </div>
+                <input type="range" id="roi-sales" class="roi-range" min="500000" max="12000000" step="250000" value="2500000">
+              </div>
+
+              <div class="field">
+                <label>Comisión por venta sin pasarela propia</label>
+                <div class="tab-row" role="group" aria-label="Comisión por venta">
+                  <button type="button" class="pill-btn" data-roi-commission="0.02" aria-pressed="true">2 % por venta</button>
+                  <button type="button" class="pill-btn" data-roi-commission="0" aria-pressed="false">0 % por venta</button>
+                </div>
+              </div>
+
+              <div class="roi-toggles">
+                <button type="button" class="addon-chip" id="roi-bot" aria-pressed="false">Bot de WhatsApp mensual (+$85.000/mes)</button>
+                <button type="button" class="addon-chip" id="roi-maint" aria-pressed="true">Mantenimiento mensual (+$45.000/mes)</button>
+              </div>
+            </div>
+
+            <div class="roi-results">
+              <div class="roi-kpis">
+                <div class="roi-kpi">
+                  <span>Alquilando hoy</span>
+                  <strong class="mono" id="roi-monthly-rent">$0 / mes</strong>
+                  <small id="roi-monthly-detail"></small>
+                </div>
+                <div class="roi-kpi">
+                  <span>Ahorro estimado a 24 meses</span>
+                  <strong class="mono roi-accent" id="roi-savings-24">$0</strong>
+                  <small id="roi-savings-note"></small>
+                </div>
+                <div class="roi-kpi">
+                  <span>Punto de equilibrio estimado</span>
+                  <strong class="mono" id="roi-breakeven">Mes 0</strong>
+                  <small id="roi-own-label"></small>
+                </div>
+              </div>
+
+              <div class="roi-bars">
+                <div class="roi-bar-group">
+                  <div class="roi-bar-title"><span>12 meses</span></div>
+                  <div class="roi-bar-row">
+                    <span>Alquilando</span>
+                    <div class="roi-bar-track"><div class="roi-bar-fill is-rent" id="roi-bar-rent-12"></div></div>
+                    <strong class="mono" id="roi-rent-12">$0</strong>
+                  </div>
+                  <div class="roi-bar-row">
+                    <span>Código Propio</span>
+                    <div class="roi-bar-track"><div class="roi-bar-fill is-own" id="roi-bar-own-12"></div></div>
+                    <strong class="mono" id="roi-own-12">$0</strong>
+                  </div>
+                </div>
+
+                <div class="roi-bar-group">
+                  <div class="roi-bar-title"><span>24 meses</span></div>
+                  <div class="roi-bar-row">
+                    <span>Alquilando</span>
+                    <div class="roi-bar-track"><div class="roi-bar-fill is-rent" id="roi-bar-rent-24"></div></div>
+                    <strong class="mono" id="roi-rent-24">$0</strong>
+                  </div>
+                  <div class="roi-bar-row">
+                    <span>Código Propio</span>
+                    <div class="roi-bar-track"><div class="roi-bar-fill is-own" id="roi-bar-own-24"></div></div>
+                    <strong class="mono" id="roi-own-24">$0</strong>
+                  </div>
+                </div>
+              </div>
+
+              <div class="roi-footer">
+                <p>El cálculo usa el punto medio del paquete de referencia según dólar blue actual. No incluye costos externos opcionales como dominio propio o hosting de alto tráfico.</p>
+                <button type="button" class="btn btn-primary" id="roi-quote-btn">Cotizar esta opción</button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -317,8 +476,13 @@
                 <p class="step-desc">Contanos qué vende tu negocio y activá los extras que quieras incluir en la propuesta.</p>
 
                 <div class="field">
+                  <label>Objetivo / plazo</label>
+                  <div class="addon-grid" id="stage-picker" role="radiogroup" aria-label="Objetivo o plazo del proyecto"></div>
+                </div>
+
+                <div class="field">
                   <label for="cp-industry">Rubro o tipo de negocio</label>
-                  <input type="text" id="cp-industry" maxlength="60" placeholder="Ej. Restaurante, local de ropa, carpintería, consultorio">
+                  <input type="text" id="cp-industry" maxlength="60" placeholder="Ej. Restaurante, local de ropa, consultorio, inmobiliaria, barbería">
                 </div>
 
                 <div class="field">
@@ -360,6 +524,7 @@
             <h3 class="summary-title">Resumen de tu proyecto</h3>
             <ul class="summary-rows">
               <li><span>Solución</span><strong id="sum-pkg">Landing Page de conversión</strong></li>
+              <li><span>Objetivo</span><strong id="sum-stage">Lanzar rápido (primer avance en 15 días)</strong></li>
               <li><span>Rubro</span><strong id="sum-industry">A definir</strong></li>
               <li><span>Extras</span><strong id="sum-addons">Ninguno adicional</strong></li>
               <li><span>Alcance</span><strong id="sum-city">Salta Capital, Argentina</strong></li>
@@ -369,6 +534,11 @@
               <p class="summary-estimate-label">Inversión orientativa</p>
               <p class="summary-estimate-value" id="sum-range">Calculando...</p>
               <p class="summary-disclaimer mono" id="sum-usd"></p>
+            </div>
+
+            <div class="summary-deliverables">
+              <p class="summary-deliverables-title">Entregables incluidos</p>
+              <ul id="sum-deliverables"></ul>
             </div>
 
             <div class="message-preview" id="message-preview" aria-label="Vista previa de solicitud para WhatsApp"></div>
@@ -509,6 +679,10 @@
         <button type="button" class="pill-btn" data-sheet-demo="ropa">Ropa</button>
         <button type="button" class="pill-btn" data-sheet-demo="pasteleria">Pastelería</button>
         <button type="button" class="pill-btn" data-sheet-demo="carpinteria">Carpintería</button>
+        <button type="button" class="pill-btn" data-sheet-demo="consultorio">Consultorio</button>
+        <button type="button" class="pill-btn" data-sheet-demo="gimnasio">Gimnasio</button>
+        <button type="button" class="pill-btn" data-sheet-demo="inmobiliaria">Inmobiliaria</button>
+        <button type="button" class="pill-btn" data-sheet-demo="barberia">Barbería</button>
       </div>
     </div>
   </div>
@@ -532,6 +706,7 @@
   <script src="/scripts/siteConfig.js" defer></script>
   <script src="/scripts/demos.js" defer></script>
   <script src="/scripts/whatsapp-sim.js" defer></script>
+  <script src="/scripts/roi-calc.js" defer></script>
   <script src="/mapa/salta-map.js" defer></script>
   <script src="/scripts/app.js" defer></script>
 </body>

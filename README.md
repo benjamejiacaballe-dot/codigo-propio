@@ -1,12 +1,12 @@
 # Código Propio — Web y Kit de Redes (`@codigopropio`)
 
-Sitio web de **Código Propio**: desarrollo de páginas web a medida (código 100 % propiedad del cliente desde el día 1), **4 ejemplos interactivos por rubro**, **simulador en vivo de IA en WhatsApp**, cotizador en 3 pasos y kits listos para Facebook, Instagram y WhatsApp Business.
+Sitio web de **Código Propio**: desarrollo de páginas web a medida (código 100 % propiedad del cliente desde el día 1), **8 ejemplos interactivos por rubro**, **simulador en vivo de IA en WhatsApp (6 escenarios)**, calculadora de ahorro a 12/24 meses, cotizador en 3 pasos y kits listos para Facebook, Instagram y WhatsApp Business.
 
 ## Qué incluye
-- **4 ejemplos interactivos (`#ejemplos`)** con vista Escritorio / Celular (`390px`): Restaurante (`Brasa Norte`), Local de ropa (`Norte Crudo` con stock por talle), Pastelería 3 pasos (`Masa & Cacao` con `Sorpréndeme` / `Vaciar caja`) y Carpintería a medida (`Forja y Veta`).
-- **Simulador de IA en WhatsApp (`#whatsapp-ia`)**: menú/precios al instante, control de stock en un toque (`Ofrecido` / `Pausado`), envío de QR SVG y detección de comprobantes con botón de confirmación para el dueño.
-- **Argumentario a medida**: comparativa contra software enlatado y freelancer barato, las 4 reglas de oro, 10 controles de seguridad y checklist de 20 puntos.
-- **Cotizador en 3 pasos**: conectado a `POST /api/project-quote` con estimación en ARS al dólar blue y USD.
+- **8 ejemplos interactivos (`#ejemplos`)** con personalizador de marca en vivo y vista Escritorio / Celular (`390px`): Restaurante (`Brasa Norte`), Local de ropa (`Norte Crudo`), Pastelería 3 pasos (`Masa & Cacao`), Carpintería a medida (`Forja y Veta`), Consultorio (`Clínica Salta Norte`), Gimnasio (`Núcleo Entrenamiento`), Inmobiliaria (`Cerro & Valle`) y Barbería (`Oficio & Navaja`).
+- **Simulador de IA en WhatsApp (`#whatsapp-ia`)**: 6 rubros con respuestas de catálogo, horarios, zona y envíos/visitas, control de stock/cupos en un toque, selector de billetera (`Mercado Pago`, `Transferencia Bancaria`, `MODO`), QR SVG, detección de comprobantes y reinicio de conversación.
+- **Argumentario y calculadora ROI (`#comparativa`)**: comparativa contra software enlatado y freelancer barato, referencia real de mercado en Salta/Argentina (Dic. 2026), calculadora interactiva a 12 y 24 meses, las 4 reglas de oro, 10 controles de seguridad y checklist de 20 puntos.
+- **Cotizador en 3 pasos**: selector de objetivo/etapa (`lanzar_rapido`, `rediseno`, `automatizar`), lista dinámica de entregables y conexión a `POST /api/project-quote` con precios recalibrados en ARS y USD.
 - **Seguridad y SEO**: rate limit (`429`), CSP y cabeceras de seguridad, validación/sanitización, honeypot antispam, `GET /api/public-config`, páginas legales, `404` personalizada, `robots.txt` y `sitemap.xml` dinámicos.
 
 ## Cómo ejecutar localmente

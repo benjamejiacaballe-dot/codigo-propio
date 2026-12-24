@@ -2,7 +2,7 @@
  * Lógica general de Código Propio:
  * - Precios ARS / USD sincronizados con siteConfig.js
  * - Tabs de estándares técnicos (10 controles de seguridad + checklist 20 puntos)
- * - Cotizador en 3 pasos conectado a POST /api/project-quote
+ * - Cotizador en 3 pasos con selector de objetivo/etapa y entregables dinámicos
  * - Componentes móviles (tab bar, bottom sheet, FAB scroll, snackbar con Deshacer, cookie banner)
  */
 (() => {
@@ -11,9 +11,25 @@
   const cfg = window.CP_CONFIG;
   if (!cfg) return;
 
+  const DEFAULT_STAGES = [
+    { id: 'lanzar_rapido', label: 'Lanzar rápido (primer avance en 15 días)' },
+    { id: 'rediseno', label: 'Renovar una web que ya tengo' },
+    { id: 'automatizar', label: 'Sumar pedidos, turnos o WhatsApp IA' },
+  ];
+
+  const ADDON_DELIVERABLES = {
+    whatsapp_bot: 'Flujo de WhatsApp IA con QR, detección de comprobantes y pausa de stock.',
+    turnero_online: 'Turnero online con agenda filtrable y recordatorios listos.',
+    catalogo_vivo: 'Catálogo filtrable con variantes, talles y stock actualizado.',
+    mapa_custom: 'Mapa interactivo MapLibre con paleta de marca (sin costo de API).',
+    seo_avanzado: 'SEO técnico completo, Open Graph y analítica base de eventos.',
+    identidad_redes: 'Kit de perfiles de Facebook e Instagram alineados con la web.',
+  };
+
   const state = {
     step: 1,
     packageId: 'landing',
+    stage: 'lanzar_rapido',
     industry: '',
     addons: [],
     city: 'Salta Capital, Argentina',
@@ -33,6 +49,15 @@
     maximumFractionDigits: 0,
   }).format(roundK(v));
   const formatBlue = (v) => new Intl.NumberFormat('es-AR', { maximumFractionDigits: 0 }).format(v);
+
+  function getStages() {
+    return Array.isArray(cfg.stages) && cfg.stages.length > 0 ? cfg.stages : DEFAULT_STAGES;
+  }
+
+  function getStageObj(id) {
+    const stages = getStages();
+    return stages.find((s) => s.id === id) || stages[0];
+  }
 
   function getPkg(id) {
     return cfg.packages.find((p) => p.id === id) || cfg.packages[0];
@@ -64,6 +89,7 @@
 
   function computeLocalEstimate() {
     const pkg = getPkg(state.packageId);
+    const stageObj = getStageObj(state.stage);
     const chosen = cfg.addons.filter((a) => state.addons.includes(a.id));
     const minUsd = pkg.baseUsdMin + chosen.reduce((acc, a) => acc + a.usdMin, 0);
     const maxUsd = pkg.baseUsdMax + chosen.reduce((acc, a) => acc + a.usdMax, 0);
@@ -75,6 +101,7 @@
       '[CÓDIGO PROPIO — Diseño web a medida]',
       'Hola, quiero pedir propuesta en 24 h:',
       `Solución: ${pkg.name}`,
+      `Etapa / Objetivo: ${stageObj.label}`,
       `Rubro: ${state.industry.trim() || 'A definir'}`,
       `Módulos extra: ${addonNames}`,
       `Ciudad / Alcance: ${state.city.trim() || 'Salta Capital, Argentina'}`,
@@ -85,6 +112,8 @@
 
     return {
       packageName: pkg.name,
+      stage: stageObj.id,
+      stageLabel: stageObj.label,
       addons: chosen.map((a) => a.label),
       rangeFormatted: `${formatArs(minArs)} a ${formatArs(maxArs)}`,
       usdFormatted: `USD ${minUsd} a ${maxUsd}`,
@@ -103,8 +132,8 @@
     set('hero-blue-date', `Ref. ARS al ${cfg.dolarBlueDate}`);
     set('sheet-blue-detail', `1 USD = ${blue} ARS (${cfg.dolarBlueDate})`);
     set('footer-contact-note', cfg.whatsappConfigured
-      ? `${cfg.handle}  |  WhatsApp ${cfg.whatsappDisplay}`
-      : `${cfg.handle}  |  WhatsApp próximamente`);
+      ? `${cfg.handle} | WhatsApp ${cfg.whatsappDisplay}`
+      : `${cfg.handle} | WhatsApp próximamente`);
     set('wa-status-note', cfg.whatsappConfigured
       ? `Abre chat directo con ${cfg.whatsappDisplay}.`
       : 'Mientras activás el número nuevo, este botón copia la solicitud estructurada al portapapeles.');
@@ -116,7 +145,7 @@
   function renderPickers() {
     const host = document.getElementById('package-picker');
     if (host) {
-      host.innerHTML = '';
+      host.replaceChildren();
       cfg.packages.forEach((pkg) => {
         const b = document.createElement('button');
         b.type = 'button';
@@ -145,9 +174,31 @@
       });
     }
 
+    const stageHost = document.getElementById('stage-picker');
+    if (stageHost) {
+      stageHost.replaceChildren();
+      getStages().forEach((st) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'addon-chip';
+        b.setAttribute('role', 'radio');
+        b.setAttribute('aria-checked', state.stage === st.id ? 'true' : 'false');
+        b.setAttribute('aria-pressed', state.stage === st.id ? 'true' : 'false');
+        b.textContent = st.label;
+        b.addEventListener('click', () => {
+          state.stage = st.id;
+          state.serverEstimate = null;
+          renderPickers();
+          updateSummary();
+          saveDraft();
+        });
+        stageHost.appendChild(b);
+      });
+    }
+
     const addonsHost = document.getElementById('addon-picker');
     if (addonsHost) {
-      addonsHost.innerHTML = '';
+      addonsHost.replaceChildren();
       cfg.addons.forEach((a) => {
         const active = state.addons.includes(a.id);
         const b = document.createElement('button');
@@ -171,6 +222,36 @@
     }
   }
 
+  function renderDeliverables() {
+    const list = document.getElementById('sum-deliverables');
+    if (!list) return;
+    list.replaceChildren();
+
+    const items = [
+      'Repositorio 100 % propio desde el día 1',
+      '10 controles de seguridad aplicados',
+      'Revisión real en celular (390 px) y escritorio',
+    ];
+
+    if (state.stage === 'rediseno') {
+      items.push('Migración visual y técnica sin perder contenido útil');
+    } else if (state.stage === 'automatizar') {
+      items.push('Priorización del flujo de pedidos, turnos o WhatsApp IA');
+    } else if (state.packageId === 'auditoria_seguridad') {
+      items.push('Informe escrito de vulnerabilidades y correcciones aplicadas');
+    }
+
+    state.addons.forEach((id) => {
+      if (ADDON_DELIVERABLES[id]) items.push(ADDON_DELIVERABLES[id]);
+    });
+
+    items.forEach((text) => {
+      const li = document.createElement('li');
+      li.textContent = text;
+      list.appendChild(li);
+    });
+  }
+
   function updateSummary() {
     const est = state.serverEstimate || computeLocalEstimate();
     const set = (id, v) => {
@@ -178,12 +259,14 @@
       if (el) el.textContent = v;
     };
     set('sum-pkg', est.packageName);
+    set('sum-stage', est.stageLabel || getStageObj(state.stage).label);
     set('sum-industry', state.industry.trim() || 'A definir');
     set('sum-addons', est.addons && est.addons.length > 0 ? est.addons.join(', ') : 'Ninguno adicional');
     set('sum-city', state.city.trim() || 'Salta Capital, Argentina');
     set('sum-range', est.rangeFormatted);
     set('sum-usd', `${est.usdFormatted} (ref. dólar blue $${formatBlue(cfg.dolarBlueArs)})`);
     set('message-preview', est.whatsappMessage);
+    renderDeliverables();
   }
 
   function syncFields() {
@@ -233,6 +316,7 @@
   function resetQuote() {
     state.resetSnapshot = {
       packageId: state.packageId,
+      stage: state.stage,
       industry: state.industry,
       addons: [...state.addons],
       city: state.city,
@@ -240,6 +324,7 @@
       step: state.step,
     };
     state.packageId = 'landing';
+    state.stage = 'lanzar_rapido';
     state.industry = '';
     state.addons = [];
     state.city = 'Salta Capital, Argentina';
@@ -282,6 +367,7 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           packageId: state.packageId,
+          stage: state.stage,
           industry: state.industry.trim(),
           addons: state.addons,
           city: state.city.trim(),
@@ -365,6 +451,7 @@
       if (localStorage.getItem(COOKIE_KEY) !== 'accepted') return;
       localStorage.setItem(DRAFT_KEY, JSON.stringify({
         packageId: state.packageId,
+        stage: state.stage,
         industry: state.industry,
         addons: state.addons,
         city: state.city,
@@ -379,6 +466,7 @@
       const parsed = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
       if (!parsed) return;
       if (cfg.packages.some((p) => p.id === parsed.packageId)) state.packageId = parsed.packageId;
+      if (getStages().some((s) => s.id === parsed.stage)) state.stage = parsed.stage;
       if (typeof parsed.industry === 'string') state.industry = parsed.industry.slice(0, 60);
       if (Array.isArray(parsed.addons)) {
         state.addons = parsed.addons.filter((id) => cfg.addons.some((a) => a.id === id));
@@ -481,10 +569,13 @@
     }, { passive: true });
   }
 
-  // API interna para que demos.js precargue el cotizador
-  window.cpApplyDemoPreset = (packageId, industry) => {
+  // API interna para que demos.js y roi-calc.js precarguen el cotizador
+  window.cpApplyDemoPreset = (packageId, industry, addons = []) => {
     if (cfg.packages.some((p) => p.id === packageId)) state.packageId = packageId;
     if (industry) state.industry = industry;
+    if (Array.isArray(addons)) {
+      state.addons = addons.filter((id) => cfg.addons.some((a) => a.id === id));
+    }
     state.serverEstimate = null;
     syncFields();
     renderPickers();
@@ -558,6 +649,7 @@
       renderPickers();
       updateSummary();
       if (typeof window.cpRefreshDemos === 'function') window.cpRefreshDemos();
+      if (typeof window.cpRefreshRoiCalc === 'function') window.cpRefreshRoiCalc();
     } catch (_err) {
       // Mantiene valores locales de siteConfig.js
     }

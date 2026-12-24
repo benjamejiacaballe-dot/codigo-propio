@@ -46,54 +46,64 @@ const PACKAGES = Object.freeze({
   landing: {
     id: 'landing',
     name: 'Landing Page de conversión',
-    baseUsdMin: 350,
-    baseUsdMax: 550,
+    baseUsdMin: 110,
+    baseUsdMax: 190,
     timeline: 'Propuesta en 24 h / Primer entregable en 15 días',
   },
   sitio_completo: {
     id: 'sitio_completo',
     name: 'Sitio Web Completo a medida',
-    baseUsdMin: 750,
-    baseUsdMax: 1250,
+    baseUsdMin: 220,
+    baseUsdMax: 380,
     timeline: 'Propuesta en 24 h / Primer entregable en 15 días',
   },
   tienda_3pasos: {
     id: 'tienda_3pasos',
-    name: 'Tienda Online con compra en 3 pasos',
-    baseUsdMin: 1100,
-    baseUsdMax: 1900,
+    name: 'Tienda Online / Pedidos o Turnos en 3 pasos',
+    baseUsdMin: 340,
+    baseUsdMax: 590,
     timeline: 'Propuesta en 24 h / Primer entregable en 15 días',
   },
   whatsapp_ia: {
     id: 'whatsapp_ia',
     name: 'Automatización de WhatsApp con IA',
-    baseUsdMin: 300,
-    baseUsdMax: 650,
+    baseUsdMin: 140,
+    baseUsdMax: 280,
     timeline: 'Propuesta en 24 h / Flujo inicial en 10 a 15 días',
   },
   auditoria_seguridad: {
     id: 'auditoria_seguridad',
     name: 'Auditoría y rescate de seguridad',
-    baseUsdMin: 220,
-    baseUsdMax: 420,
+    baseUsdMin: 80,
+    baseUsdMax: 150,
     timeline: 'Diagnóstico en 24 h / Correcciones en 7 a 10 días',
   },
 });
 
 const ADDONS = Object.freeze({
-  whatsapp_bot: { id: 'whatsapp_bot', label: 'Agente IA de WhatsApp con QR y stock', usdMin: 220, usdMax: 380 },
-  mapa_custom: { id: 'mapa_custom', label: 'Mapa interactivo con colores de marca', usdMin: 70, usdMax: 110 },
-  seo_avanzado: { id: 'seo_avanzado', label: 'SEO técnico, Open Graph y analítica', usdMin: 90, usdMax: 140 },
-  identidad_redes: { id: 'identidad_redes', label: 'Kit de perfiles Facebook e Instagram', usdMin: 110, usdMax: 180 },
+  whatsapp_bot: { id: 'whatsapp_bot', label: 'Agente IA de WhatsApp con QR y stock', usdMin: 110, usdMax: 190 },
+  turnero_online: { id: 'turnero_online', label: 'Turnero online con agenda y recordatorios', usdMin: 75, usdMax: 130 },
+  catalogo_vivo: { id: 'catalogo_vivo', label: 'Catálogo con filtros, talles y stock en vivo', usdMin: 65, usdMax: 115 },
+  mapa_custom: { id: 'mapa_custom', label: 'Mapa interactivo con colores de marca', usdMin: 35, usdMax: 60 },
+  seo_avanzado: { id: 'seo_avanzado', label: 'SEO técnico, Open Graph y analítica', usdMin: 45, usdMax: 75 },
+  identidad_redes: { id: 'identidad_redes', label: 'Kit de perfiles Facebook e Instagram', usdMin: 55, usdMax: 95 },
+});
+
+const STAGES = Object.freeze({
+  lanzar_rapido: 'Lanzar rápido (primer avance en 15 días)',
+  rediseno: 'Renovar una web que ya tengo',
+  automatizar: 'Sumar pedidos, turnos o WhatsApp IA',
 });
 
 const ALLOWED_EVENTS = new Set([
   'demo_switch',
   'demo_viewport',
+  'demo_brand_custom',
   'wa_sim_message',
   'wa_sim_stock_toggle',
   'quote_submitted',
   'whatsapp_copy',
+  'roi_calc_interact',
 ]);
 
 function logEvent(level, payload) {
@@ -253,7 +263,14 @@ app.post('/api/project-quote', (req, res) => {
   const industry = sanitizeText(body.industry, 60);
   const city = sanitizeText(body.city, 80);
   const notes = sanitizeText(body.notes, 400);
+  const rawStage = typeof body.stage === 'string' && body.stage.trim()
+    ? sanitizeText(body.stage, 40)
+    : 'lanzar_rapido';
+  const stageLabel = STAGES[rawStage];
 
+  if (!stageLabel) {
+    return res.status(400).json({ error: 'Elegí un objetivo válido para el proyecto.' });
+  }
   if (industry.length < 2) {
     return res.status(400).json({ error: 'Indicá el rubro de tu negocio.' });
   }
@@ -288,6 +305,7 @@ app.post('/api/project-quote', (req, res) => {
     '[CÓDIGO PROPIO — Diseño web a medida]',
     'Hola, quiero pedir propuesta en 24 h:',
     `Solución: ${pkg.name}`,
+    `Etapa / Objetivo: ${stageLabel}`,
     `Rubro: ${industry}`,
     `Módulos extra: ${addonNames}`,
     `Ciudad / Alcance: ${city}`,
@@ -301,6 +319,7 @@ app.post('/api/project-quote', (req, res) => {
   logEvent('info', {
     event: 'project_quote_estimated',
     packageId: pkg.id,
+    stage: rawStage,
     addonCount: selectedAddons.length,
     status: 200,
   });
@@ -308,6 +327,8 @@ app.post('/api/project-quote', (req, res) => {
   return res.status(200).json({
     packageId: pkg.id,
     packageName: pkg.name,
+    stage: rawStage,
+    stageLabel,
     industry,
     city,
     addons: selectedAddons.map((a) => a.label),
@@ -403,12 +424,16 @@ app.use((req, res) => {
 
 app.use((err, _req, res, _next) => {
   const isBadJson = err && err.type === 'entity.parse.failed';
-  logEvent(isBadJson ? 'warn' : 'error', {
-    event: isBadJson ? 'invalid_json_payload' : 'server_error',
+  const isTooLarge = err && err.type === 'entity.too.large';
+  logEvent(isBadJson || isTooLarge ? 'warn' : 'error', {
+    event: isBadJson ? 'invalid_json_payload' : (isTooLarge ? 'payload_too_large' : 'server_error'),
     code: err?.code || 'ERR',
   });
   if (isBadJson) {
     return res.status(400).json({ error: 'Formato de solicitud inválido.' });
+  }
+  if (isTooLarge) {
+    return res.status(413).json({ error: 'La solicitud excede el tamaño permitido.' });
   }
   return res.status(500).json({ error: 'Ocurrió un error. Intenta nuevamente.' });
 });
