@@ -192,10 +192,10 @@
     set('sheet-blue-detail', `1 USD = ${blue} ARS (${cfg.dolarBlueDate})`);
     set('footer-contact-note', cfg.whatsappConfigured
       ? `${cfg.handle} | WhatsApp ${cfg.whatsappDisplay}`
-      : `${cfg.handle} | WhatsApp próximamente`);
+      : `${cfg.handle} | WhatsApp ${cfg.whatsappDisplay}`);
     set('wa-status-note', cfg.whatsappConfigured
       ? `Abre chat directo con ${cfg.whatsappDisplay}.`
-      : 'Mientras activás el número nuevo, este botón copia la solicitud estructurada al portapapeles.');
+      : 'Copia la solicitud estructurada al portapapeles.');
     set('btn-whatsapp-action', cfg.whatsappConfigured
       ? 'Enviar propuesta por WhatsApp'
       : 'Copiar solicitud para WhatsApp');

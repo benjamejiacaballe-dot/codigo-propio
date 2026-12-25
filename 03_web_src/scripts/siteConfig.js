@@ -11,10 +11,10 @@ window.CP_CONFIG = {
   dolarBlueArs: 1705,
   dolarBlueDate: '23/12/2026',
 
-  // Completar cuando compres la línea nueva de WhatsApp
-  whatsappNumber: '5493870000000',
-  whatsappDisplay: '+54 9 387 XXX-XXXX (próximamente)',
-  whatsappConfigured: false,
+  // WhatsApp Business oficial (enrutado por encabezado de marca)
+  whatsappNumber: '5493876856402',
+  whatsappDisplay: '+54 9 387 685-6402',
+  whatsappConfigured: true,
 
   mapCenter: [-65.4200, -24.7980],
   mapZoom: 10.8,

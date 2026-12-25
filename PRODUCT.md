@@ -7,7 +7,7 @@
 - **Handle oficial:** `@codigopropio` (Instagram / Facebook)
 - **Base operativa:** Toda Salta Capital (Zona Sur, Centro, Zona Norte y alrededores) y atención remota a toda Argentina y Latinoamérica
 - **Horario de atención:** Lunes a Sábado, 09:00 a 19:00 (ART)
-- **WhatsApp Business:** Configurable vía `WHATSAPP_NUMBER` / `WHATSAPP_DISPLAY` (mientras no esté activo, la web copia la solicitud estructurada al portapapeles)
+- **WhatsApp Business:** Línea oficial activa `+54 9 387 685-6402` (`wa.me/5493876856402`, configurable vía `WHATSAPP_NUMBER` / `WHATSAPP_DISPLAY`).
 - **Propuesta de valor:** Estudio especializado en ingeniería web a medida, rendimiento, seguridad 2026, tiendas/turneros en 3 pasos y automatización oficial de WhatsApp con IA. Sin plantillas recicladas ni licencias mensuales eternas.
 - **Regla central:** Código 100 % propiedad del cliente desde el día 1 en su propio repositorio.
 

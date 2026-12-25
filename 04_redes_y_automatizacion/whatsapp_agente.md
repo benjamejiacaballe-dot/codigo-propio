@@ -20,5 +20,9 @@ Usás **un solo número nuevo de WhatsApp Business** para atender tanto **Códig
 ## 3. Etiquetas de Código Propio en WhatsApp Business
 `CP Consulta nueva` | `CP Diagnóstico 24 h` | `CP Propuesta enviada` | `CP Entregable día 15` | `CP Publicado`
 
-## 4. Cómo Activar el Número en Cloud Run
-Cuando compres la línea nueva, configurás `WHATSAPP_NUMBER` (ej. `5493875123456`) y `WHATSAPP_DISPLAY` (ej. `+54 9 387 512-3456`) en los dos servicios de Google Cloud Run. Ambas webs lo detectan vía `/api/public-config` sin recompilar ni volver a subir código.
+## 4. Línea Activa y Bot Oficial (WhatsApp Cloud API)
+El número compartido ya está activo en ambos sitios y en el servicio `salta-whatsapp-bot`:
+- `WHATSAPP_NUMBER`: `5493876856402`
+- `WHATSAPP_DISPLAY`: `+54 9 387 685-6402`
+
+Ambas webs lo cargan vía `/api/public-config` y abren `https://wa.me/5493876856402?text=...` automáticamente. Para activar respuestas automáticas reales en Meta for Developers, conectá el webhook HTTPS (`/webhook`) del servicio `salta-whatsapp-bot` y definí `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_APP_SECRET` y `WHATSAPP_VERIFY_TOKEN` en Cloud Run (nunca en Git).
