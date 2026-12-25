@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Botón de Arrepentimiento | Código Propio</title>
+  <meta name="description" content="Solicitud pública de revocación de contratación a distancia sin iniciar sesión (Ley 24.240 Art. 34, Res. 424/2020 y Disp. 3/2026).">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="canonical" href="https://codigopropio.cloud.run/arrepentimiento">
+  <link rel="stylesheet" href="/styles/main.css?v=20261225a">
+</head>
+<body class="legal-page">
+  <header class="legal-header">
+    <a href="/" class="brand-mark"><img src="/assets/logo.svg" alt="Código Propio" width="32" height="32"><span>Código Propio</span></a>
+    <a href="/" class="btn btn-ghost">Volver al inicio</a>
+  </header>
+  <main class="legal-main">
+    <p class="mono" style="color: var(--accent-text); margin: 0 0 0.45rem;">Ley 24.240 Art. 34 · Res. 424/2020 · Disp. 3/2026</p>
+    <h1>Botón de Arrepentimiento</h1>
+    <p class="legal-updated">Sin registro ni inicio de sesión · Confirmación dentro de las 24 h hábiles</p>
+
+    <div class="arrep-note-box">
+      <p><strong>Plazo legal:</strong> tenés <strong>10 días corridos</strong> desde la celebración del contrato o recepción de la prestación para ejercer el derecho de revocación sin costo.</p>
+      <p><strong>Validación razonable (Disp. 3/2026):</strong> emitimos al instante tu código de trámite <code>AR-CP-YYYYMMDD-XXXX</code> y verificamos tu identidad de forma proporcional antes de confirmar la baja.</p>
+      <p><strong>Excepción para desarrollo a medida (Art. 1116 CCyC):</strong> el derecho de revocación puede no aplicar respecto de software, diseño o desarrollos confeccionados conforme a especificaciones particulares del cliente que ya hayan sido entregados o cuya ejecución personalizada se encuentre avanzada con consentimiento expreso.</p>
+    </div>
+
+    <form id="arrep-form" class="arrep-form" novalidate>
+      <div class="sr-only" aria-hidden="true">
+        <label for="arrep-hp">No completar este campo</label>
+        <input type="text" id="arrep-hp" name="company_website" tabindex="-1" autocomplete="off">
+      </div>
+
+      <div class="field">
+        <label for="arrep-name">Nombre y apellido *</label>
+        <input type="text" id="arrep-name" name="fullName" required minlength="2" maxlength="90" autocomplete="name" placeholder="Ej. Martín Gómez">
+      </div>
+
+      <div class="field">
+        <label for="arrep-contact">Correo electrónico o WhatsApp *</label>
+        <input type="text" id="arrep-contact" name="contact" required minlength="5" maxlength="120" placeholder="Ej. nombre@dominio.com o +54 9 387 ...">
+      </div>
+
+      <div class="field">
+        <label for="arrep-order">Referencia de propuesta, presupuesto u orden *</label>
+        <input type="text" id="arrep-order" name="orderRef" required minlength="2" maxlength="80" placeholder="Ej. Propuesta CP-2026-014 o fecha aproximada">
+      </div>
+
+      <div class="field">
+        <label for="arrep-date">Fecha de contratación (opcional)</label>
+        <input type="date" id="arrep-date" name="serviceDate" maxlength="30">
+      </div>
+
+      <div class="field">
+        <label for="arrep-reason">Motivo o aclaración (opcional — no es obligatorio justificar)</label>
+        <textarea id="arrep-reason" name="reason" maxlength="300" placeholder="Podés dejarlo en blanco si preferís."></textarea>
+      </div>
+
+      <button type="submit" class="btn btn-primary" id="arrep-submit">Enviar solicitud de arrepentimiento</button>
+      <div id="arrep-status" class="arrep-status" role="status" aria-live="polite" hidden></div>
+    </form>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-bottom" style="padding-top: 0;">
+      <span>Código Propio. Salta Capital, Argentina.</span>
+      <nav class="legal-nav-links" aria-label="Enlaces legales">
+        <a href="/privacidad">Política de privacidad</a>
+        <a href="/terminos">Términos y condiciones</a>
+        <a href="/cookies">Aviso de cookies</a>
+      </nav>
+    </div>
+  </footer>
+  <script src="/scripts/arrepentimiento.js?v=20261225a" nonce="__CSP_NONCE__" defer></script>
+</body>
+</html>

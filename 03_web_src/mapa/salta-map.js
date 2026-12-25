@@ -1,14 +1,21 @@
 /**
- * Mapa personalizado gratuito para Salta Capital usando MapLibre GL JS + OpenFreeMap
+ * Mapa personalizado gratuito para Salta Capital usando MapLibre GL JS v5.24.2 auto-alojado + OpenFreeMap
  * recoloreado en la paleta Obsidian Black / Chrome Silver / Laser Crimson de Código Propio.
+ * Carga diferida con IntersectionObserver y popup DOM seguro (setDOMContent).
  */
 (function initCpMap() {
+  'use strict';
+
   const container = document.getElementById('cp-map');
   if (!container) return;
 
   const cfg = window.CP_CONFIG || {};
   const center = Array.isArray(cfg.mapCenter) ? cfg.mapCenter : [-65.4117, -24.7859];
   const zoom = typeof cfg.mapZoom === 'number' ? cfg.mapZoom : 12.1;
+  const MAPLIBRE_CSS = '/vendor/maplibre/maplibre-gl.css';
+  const MAPLIBRE_JS = '/vendor/maplibre/maplibre-gl.js';
+
+  let started = false;
 
   function renderFallback() {
     container.replaceChildren();
@@ -27,6 +34,36 @@
     box.appendChild(title);
     box.appendChild(sub);
     container.appendChild(box);
+  }
+
+  function loadMapLibreAssets() {
+    return new Promise((resolve, reject) => {
+      if (window.maplibregl) {
+        resolve();
+        return;
+      }
+
+      if (!document.querySelector(`link[href="${MAPLIBRE_CSS}"]`)) {
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = MAPLIBRE_CSS;
+        document.head.appendChild(link);
+      }
+
+      const existing = document.querySelector(`script[src="${MAPLIBRE_JS}"]`);
+      if (existing) {
+        existing.addEventListener('load', () => resolve(), { once: true });
+        existing.addEventListener('error', () => reject(new Error('maplibre_load_failed')), { once: true });
+        return;
+      }
+
+      const script = document.createElement('script');
+      script.src = MAPLIBRE_JS;
+      script.async = true;
+      script.addEventListener('load', () => resolve(), { once: true });
+      script.addEventListener('error', () => reject(new Error('maplibre_load_failed')), { once: true });
+      document.head.appendChild(script);
+    });
   }
 
   function applyPalette(map) {
@@ -56,7 +93,7 @@
           }
         } else if (layer.type === 'symbol') {
           try {
-            map.setPaintProperty(layer.id, 'text-color', '#CDCBCA');
+            map.setPaintProperty(layer.id, 'text-color', '#D4D2D0');
             map.setPaintProperty(layer.id, 'text-halo-color', '#080808');
             map.setPaintProperty(layer.id, 'text-halo-width', 1.2);
           } catch (_err) {}
@@ -65,7 +102,37 @@
     } catch (_err) {}
   }
 
-  function start() {
+  function buildPopupNode() {
+    const node = document.createElement('div');
+    node.className = 'map-popup-card';
+
+    const strong = document.createElement('strong');
+    strong.textContent = 'Código Propio';
+    node.appendChild(strong);
+
+    const line1 = document.createElement('span');
+    line1.textContent = 'Base en Salta Capital';
+    node.appendChild(line1);
+    node.appendChild(document.createElement('br'));
+
+    const line2 = document.createElement('span');
+    line2.textContent = 'Proyectos remotos para toda Argentina';
+    node.appendChild(line2);
+
+    return node;
+  }
+
+  async function start() {
+    if (started) return;
+    started = true;
+
+    try {
+      await loadMapLibreAssets();
+    } catch (_err) {
+      renderFallback();
+      return;
+    }
+
     if (!window.maplibregl) {
       renderFallback();
       return;
@@ -126,13 +193,12 @@
     const img = document.createElement('img');
     img.src = '/assets/map-marker.jpg';
     img.alt = 'Código Propio Salta Capital';
+    img.width = 44;
+    img.height = 44;
     markerBtn.appendChild(img);
 
-    const popup = new window.maplibregl.Popup({ offset: 34, closeButton: false }).setHTML(
-      '<div style="color:#080808;font-family:Archivo,sans-serif;font-size:13px;line-height:1.4;padding:2px 4px;">' +
-      '<strong>Código Propio</strong><br>Base en Salta Capital<br>Proyectos remotos para toda Argentina' +
-      '</div>'
-    );
+    const popup = new window.maplibregl.Popup({ offset: 34, closeButton: false })
+      .setDOMContent(buildPopupNode());
 
     new window.maplibregl.Marker({ element: markerBtn, anchor: 'center' })
       .setLngLat(center)
@@ -140,6 +206,20 @@
       .addTo(map);
   }
 
-  if (document.readyState === 'complete') start();
-  else window.addEventListener('load', start, { once: true });
+  if (typeof window.IntersectionObserver === 'function') {
+    const observer = new window.IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer.disconnect();
+          start();
+        }
+      },
+      { rootMargin: '320px' }
+    );
+    observer.observe(container);
+  } else if (document.readyState === 'complete') {
+    start();
+  } else {
+    window.addEventListener('load', start, { once: true });
+  }
 })();

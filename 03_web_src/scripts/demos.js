@@ -12,6 +12,11 @@
     currency: 'ARS',
     maximumFractionDigits: 0,
   }).format(Math.round(v / 1000) * 1000);
+  const formatUnitArs = (v) => new Intl.NumberFormat('es-AR', {
+    style: 'currency',
+    currency: 'ARS',
+    maximumFractionDigits: 0,
+  }).format(Math.round(v));
   const formatUsd = (v) => `USD ${new Intl.NumberFormat('es-AR', { maximumFractionDigits: 0 }).format(Math.round(v))}`;
 
   const REST_MENU = [
@@ -366,23 +371,28 @@
 
   function createDemoImg(src, alt) {
     const imgWrap = el('div', 'demo-hero-photo');
+    const picture = document.createElement('picture');
+    if (/\.webp$/i.test(src)) {
+      const source = document.createElement('source');
+      source.type = 'image/avif';
+      source.srcset = src.replace(/\.webp$/i, '.avif');
+      picture.appendChild(source);
+    }
     const img = document.createElement('img');
     img.src = src;
     img.alt = alt;
     img.loading = 'eager';
     img.width = 960;
     img.height = 720;
-    imgWrap.appendChild(img);
+    picture.appendChild(img);
+    imgWrap.appendChild(picture);
     return imgWrap;
   }
 
   function track(event, detail) {
-    fetch('/api/events', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ event, detail }),
-      keepalive: true,
-    }).catch(() => {});
+    if (typeof window.cpTrackEvent === 'function') {
+      window.cpTrackEvent(event, detail);
+    }
   }
 
   function buildHead(tagText) {
@@ -704,7 +714,8 @@
 
     const sizeRow = el('div', 'demo-chip-row');
     [4, 6].forEach((sz) => {
-      const b = el('button', 'demo-chip', `Caja de ${sz} — ${formatArs(PASTRY_BOX_PRICES[sz])}`);
+      const unitPrice = PASTRY_BOX_PRICES[sz] / sz;
+      const b = el('button', 'demo-chip', `Caja de ${sz} — ${formatArs(PASTRY_BOX_PRICES[sz])} (${formatUnitArs(unitPrice)} c/u)`);
       b.type = 'button';
       b.setAttribute('aria-pressed', size === sz ? 'true' : 'false');
       b.addEventListener('click', () => {
@@ -814,9 +825,12 @@
     const bar = el('div', 'demo-cart-bar');
     const textWrap = el('div');
     const remaining = size - state.pastrySlots.length;
+    const boxTotal = PASTRY_BOX_PRICES[size];
+    const boxUnit = boxTotal / size;
     textWrap.appendChild(el('div', '', remaining === 0
-      ? `Caja completa (${state.pastryDate}) ${formatArs(PASTRY_BOX_PRICES[size])}`
-      : `Elegí ${remaining} sabor(es) más para completar la caja`));
+      ? `Caja completa (${state.pastryDate}) ${formatArs(boxTotal)}`
+      : `Elegí ${remaining} sabor(es) más para completar la caja (${formatArs(boxTotal)})`));
+    textWrap.appendChild(el('span', 'demo-unit-price', `Precio unitario: ${formatUnitArs(boxUnit)} c/u (${size}u)`));
     const dedPreview = el('div', 'demo-note-preview', state.pastryNote ? `Dedicatoria: ${state.pastryNote}` : '');
     dedPreview.hidden = !state.pastryNote;
     textWrap.appendChild(dedPreview);
@@ -953,12 +967,18 @@
 
     const foot = el('div', 'demo-cart-bar');
     const summary = el('div');
+    const perGuestArs = totalArs / Math.max(1, state.tourGuests);
+    const unitBreakdown = isRooms
+      ? `${fmtPrice(selected.price)}/noche · ${fmtPrice(perGuestArs)}/pers.`
+      : `${fmtPrice(selected.price)}/pers.`;
     if (state.tourConfirmed) {
       summary.appendChild(el('div', 'demo-cart-title', state.tourConfirmed));
       summary.appendChild(el('strong', 'mono', `Seña 30 %: ${fmtPrice(depositArs)} (valle.calchaqui.salta)`));
+      summary.appendChild(el('span', 'demo-unit-price', unitBreakdown));
     } else {
       summary.appendChild(el('div', 'demo-cart-title', `${selected.name} (${qtyDetail})`));
       summary.appendChild(el('strong', 'mono', `Total ${fmtPrice(totalArs)}`));
+      summary.appendChild(el('span', 'demo-unit-price', unitBreakdown));
     }
     foot.appendChild(summary);
 
@@ -1199,9 +1219,12 @@
     const totalTrim = monthlyShown * 3;
     const savingsTrim = (plan.monthly * 3) - totalTrim;
 
-    right.appendChild(el('p', 'mono demo-price-lg', `${formatArs(monthlyShown)} / mes`));
+    right.appendChild(el('p', 'mono demo-price-lg', `${formatUnitArs(monthlyShown)} / mes`));
+    right.appendChild(el('span', 'demo-unit-price', isTrim
+      ? `Equivalente mensual: ${formatUnitArs(monthlyShown)}/mes (vs. ${formatUnitArs(plan.monthly)}/mes regular)`
+      : `Plan trimestral -15 %: ${formatUnitArs(plan.monthly * 0.85)}/mes`));
     right.appendChild(el('p', 'demo-stock-note', isTrim
-      ? `Total trimestre: ${formatArs(totalTrim)} (ahorrás ${formatArs(savingsTrim)})`
+      ? `Total trimestre: ${formatUnitArs(totalTrim)} (ahorrás ${formatUnitArs(savingsTrim)})`
       : 'Sin permanencia ni matrícula oculta.'));
     right.appendChild(el('p', 'demo-helper-note', plan.desc));
 

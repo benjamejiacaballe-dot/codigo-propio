@@ -1,6 +1,7 @@
 /**
  * Calculadora interactiva de retorno y costo acumulado (alquiler de plataformas vs. Código Propio).
  * Toma el valor de referencia de siteConfig.js y dólar blue actualizado.
+ * Barras animadas con transform: scaleX(...) compositor-only.
  */
 (() => {
   'use strict';
@@ -73,12 +74,9 @@
   };
 
   function track(detail) {
-    fetch('/api/events', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ event: 'roi_calc_interact', detail }),
-      keepalive: true,
-    }).catch(() => {});
+    if (typeof window.cpTrackEvent === 'function') {
+      window.cpTrackEvent('roi_calc_interact', detail);
+    }
   }
 
   function getOneTimeInvestment(sc) {
@@ -129,8 +127,8 @@
   function setBar(id, value, maxVal) {
     const bar = document.getElementById(id);
     if (!bar) return;
-    const pct = maxVal > 0 ? Math.max(value > 0 ? 4 : 0, Math.min(100, Math.round((value / maxVal) * 100))) : 0;
-    bar.style.width = `${pct}%`;
+    const ratio = maxVal > 0 ? Math.max(value > 0 ? 0.04 : 0, Math.min(1, value / maxVal)) : 0;
+    bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
   }
 
   function render() {

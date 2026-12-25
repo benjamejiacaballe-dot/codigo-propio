@@ -2,17 +2,18 @@
   "name": "codigo-propio-web",
   "version": "1.0.0",
   "private": true,
-  "description": "Sitio web de Código Propio: diseño web a medida, demos interactivas por rubro y simulador de IA en WhatsApp.",
+  "description": "Sitio web de Código Propio: diseño web a medida, demos interactivas por rubro y simulador anti-fraude de IA en WhatsApp.",
   "main": "server.js",
   "engines": {
     "node": ">=20"
   },
   "scripts": {
     "start": "node server.js",
-    "check": "node --check server.js && node --check 03_web_src/scripts/siteConfig.js && node --check 03_web_src/scripts/demos.js && node --check 03_web_src/scripts/whatsapp-sim.js && node --check 03_web_src/scripts/roi-calc.js && node --check 03_web_src/scripts/app.js && node --check 03_web_src/mapa/salta-map.js"
+    "check": "node --check server.js && node --check 03_web_src/scripts/siteConfig.js && node --check 03_web_src/scripts/demos.js && node --check 03_web_src/scripts/whatsapp-sim.js && node --check 03_web_src/scripts/roi-calc.js && node --check 03_web_src/scripts/arrepentimiento.js && node --check 03_web_src/mapa/salta-map.js && node --check 03_web_src/scripts/app.js && node --check scripts/antigravity-safety-gate.mjs && node --check scripts/antigravity-stop-gate.mjs && node --check scripts/secret-scan.mjs"
   },
   "dependencies": {
     "compression": "^1.8.0",
-    "express": "^5.1.0"
+    "express": "^5.1.0",
+    "zod": "^4.6.7"
   }
 }

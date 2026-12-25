@@ -2,8 +2,10 @@
 
 const path = require('path');
 const fs = require('fs');
+const crypto = require('crypto');
 const express = require('express');
 const compression = require('compression');
+const { z } = require('zod');
 
 const app = express();
 const ROOT_DIR = __dirname;
@@ -95,16 +97,46 @@ const STAGES = Object.freeze({
   automatizar: 'Sumar pedidos, turnos o WhatsApp IA',
 });
 
-const ALLOWED_EVENTS = new Set([
+const ALLOWED_EVENTS = [
   'demo_switch',
   'demo_viewport',
   'demo_brand_custom',
   'wa_sim_message',
   'wa_sim_stock_toggle',
+  'wa_sim_webhook',
+  'wa_sim_fraud_test',
   'quote_submitted',
   'whatsapp_copy',
   'roi_calc_interact',
-]);
+  'arrepentimiento_submit',
+];
+
+const ProjectQuoteSchema = z.object({
+  packageId: z.string().min(1).max(40),
+  stage: z.string().max(40).optional().default('lanzar_rapido'),
+  industry: z.string().min(2).max(60),
+  city: z.string().min(2).max(80),
+  addons: z.array(z.string().max(40)).max(6).optional().default([]),
+  notes: z.string().max(400).optional().default(''),
+  company_website: z.string().max(200).optional().default(''),
+  utmTag: z.string().max(120).optional().default(''),
+  turnstileToken: z.string().max(2048).optional().default(''),
+}).strict();
+
+const EventSchema = z.object({
+  event: z.enum(ALLOWED_EVENTS),
+  detail: z.string().max(60).optional().default(''),
+}).strict();
+
+const ArrepentimientoSchema = z.object({
+  fullName: z.string().min(2).max(90),
+  contact: z.string().min(5).max(120),
+  orderRef: z.string().min(2).max(80),
+  serviceDate: z.string().max(30).optional().default(''),
+  reason: z.string().max(300).optional().default(''),
+  company_website: z.string().max(200).optional().default(''),
+  turnstileToken: z.string().max(2048).optional().default(''),
+}).strict();
 
 function logEvent(level, payload) {
   const entry = {
@@ -137,8 +169,55 @@ function sanitizeText(value, maxLen) {
   return value
     .replace(/[\u0000-\u001F\u007F]/g, ' ')
     .replace(/[<>]/g, '')
+    .replace(/\s+/g, ' ')
     .trim()
     .slice(0, maxLen);
+}
+
+function sanitizeUtmTag(value) {
+  if (typeof value !== 'string') return '';
+  return value
+    .replace(/[\u0000-\u001F\u007F<>]/g, '')
+    .replace(/[^a-zA-Z0-9._:/|=,\- ]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 120);
+}
+
+function buildTramiteCode(now = new Date()) {
+  const y = now.getUTCFullYear();
+  const m = String(now.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(now.getUTCDate()).padStart(2, '0');
+  const suffix = crypto.randomBytes(2).toString('hex').toUpperCase();
+  return `AR-CP-${y}${m}${d}-${suffix}`;
+}
+
+async function verifyTurnstile(token, ip) {
+  const secret = String(process.env.TURNSTILE_SECRET_KEY || '').trim();
+  if (!secret) return { ok: true, skipped: true };
+  if (!token || token.length < 10) return { ok: false };
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 4500);
+  try {
+    const form = new URLSearchParams();
+    form.set('secret', secret);
+    form.set('response', token);
+    if (ip) form.set('remoteip', ip);
+    const resp = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: form.toString(),
+      signal: controller.signal,
+    });
+    if (!resp.ok) return { ok: false };
+    const result = await resp.json();
+    return { ok: Boolean(result && result.success) };
+  } catch (_err) {
+    return { ok: false };
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 app.disable('x-powered-by');
@@ -159,26 +238,29 @@ app.use((req, res, next) => {
   return next();
 });
 
-const CSP_HEADER = [
-  "default-src 'self'",
-  "script-src 'self' https://unpkg.com",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com",
-  "font-src 'self' https://fonts.gstatic.com data:",
-  "img-src 'self' data: blob: https://tiles.openfreemap.org",
-  "connect-src 'self' https://tiles.openfreemap.org https://unpkg.com",
-  "worker-src 'self' blob:",
-  "frame-ancestors 'self'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "object-src 'none'",
-].join('; ');
+// CSP con nonce criptográfico por solicitud
+app.use((_req, res, next) => {
+  const nonce = crypto.randomBytes(16).toString('base64');
+  res.locals.cspNonce = nonce;
+  const cspHeader = [
+    "default-src 'self'",
+    `script-src 'nonce-${nonce}' 'strict-dynamic'`,
+    "style-src 'self' 'unsafe-inline'",
+    "font-src 'self' data:",
+    "img-src 'self' data: blob: https://tiles.openfreemap.org",
+    "connect-src 'self' https://tiles.openfreemap.org",
+    "worker-src 'self' blob:",
+    "frame-ancestors 'none'",
+    "base-uri 'none'",
+    "form-action 'self'",
+    "object-src 'none'",
+  ].join('; ');
 
-app.use((req, res, next) => {
-  res.setHeader('Content-Security-Policy', CSP_HEADER);
+  res.setHeader('Content-Security-Policy', cspHeader);
   res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
   if (IS_PROD) {
     res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   }
@@ -188,7 +270,7 @@ app.use((req, res, next) => {
 app.use((req, res, next) => {
   const start = Date.now();
   res.on('finish', () => {
-    if (req.path.startsWith('/assets/') && res.statusCode < 400) return;
+    if ((req.path.startsWith('/assets/') || req.path.startsWith('/fonts/')) && res.statusCode < 400) return;
     logEvent('info', {
       event: 'http_request',
       method: req.method,
@@ -200,10 +282,11 @@ app.use((req, res, next) => {
   next();
 });
 
-// Rate limiter por IP en memoria (25 req / min en /api/*)
+// Rate limiter acotado por IP en memoria (25 req / min en /api/*, máx 5000 entradas)
 const rateBuckets = new Map();
 const RATE_WINDOW_MS = 60 * 1000;
 const RATE_MAX_REQUESTS = 25;
+const RATE_MAX_BUCKETS = 5000;
 
 setInterval(() => {
   const now = Date.now();
@@ -220,6 +303,10 @@ function apiRateLimiter(req, res, next) {
   const entry = rateBuckets.get(ip);
 
   if (!entry || now - entry.start >= RATE_WINDOW_MS) {
+    if (!entry && rateBuckets.size >= RATE_MAX_BUCKETS) {
+      const oldestKey = rateBuckets.keys().next().value;
+      if (oldestKey !== undefined) rateBuckets.delete(oldestKey);
+    }
     rateBuckets.set(ip, { start: now, count: 1 });
     return next();
   }
@@ -236,41 +323,68 @@ function apiRateLimiter(req, res, next) {
   return next();
 }
 
+const INDEX_TEMPLATE = fs.readFileSync(path.join(WEB_DIR, 'index.html'), 'utf8');
+const NOT_FOUND_TEMPLATE = fs.readFileSync(path.join(WEB_DIR, '404.html'), 'utf8');
+const PRIVACIDAD_TEMPLATE = fs.readFileSync(path.join(WEB_DIR, 'legal', 'privacidad.html'), 'utf8');
+const TERMINOS_TEMPLATE = fs.readFileSync(path.join(WEB_DIR, 'legal', 'terminos.html'), 'utf8');
+const COOKIES_TEMPLATE = fs.readFileSync(path.join(WEB_DIR, 'legal', 'cookies.html'), 'utf8');
+const ARREPENTIMIENTO_TEMPLATE = fs.readFileSync(path.join(WEB_DIR, 'legal', 'arrepentimiento.html'), 'utf8');
+const ROBOTS_TEMPLATE = fs.readFileSync(path.join(ROOT_DIR, 'robots.txt'), 'utf8');
+const SITEMAP_TEMPLATE = fs.readFileSync(path.join(ROOT_DIR, 'sitemap.xml'), 'utf8');
+
+function sendHtmlWithNonce(req, res, template, statusCode = 200) {
+  const origin = resolvePublicOrigin(req);
+  const nonce = String(res.locals.cspNonce || '');
+  const html = template
+    .replaceAll(DEFAULT_PUBLIC_ORIGIN, origin)
+    .replaceAll('__CSP_NONCE__', nonce);
+  res.setHeader('Cache-Control', 'no-cache');
+  return res.status(statusCode).type('html').send(html);
+}
+
 app.use('/api', apiRateLimiter);
 
-app.use(['/admin', '/debug', '/.env', '/.git', '/server.js', '/package.json'], (_req, res) => {
+app.use(['/admin', '/debug', '/.env', '/.git', '/.agents', '/server.js', '/package.json', '/AGENTS.md', '/DESIGN.md', '/PRODUCT.md'], (req, res) => {
   logEvent('warn', { event: 'blocked_sensitive_path', status: 404 });
-  return res.status(404).sendFile(path.join(WEB_DIR, '404.html'));
+  return sendHtmlWithNonce(req, res, NOT_FOUND_TEMPLATE, 404);
 });
 
-app.post('/api/project-quote', (req, res) => {
-  const body = req.body;
-  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+app.post('/api/project-quote', async (req, res) => {
+  const parsed = ProjectQuoteSchema.safeParse(req.body);
+  if (!parsed.success) {
     return res.status(400).json({ error: 'Revisá los datos ingresados e intentá nuevamente.' });
   }
 
-  if (typeof body.company_website === 'string' && body.company_website.trim().length > 0) {
+  const data = parsed.data;
+  if (data.company_website.trim().length > 0) {
     logEvent('warn', { event: 'honeypot_triggered', path: req.path });
     return res.status(400).json({ error: 'No pudimos validar tu solicitud. Intentá nuevamente.' });
   }
 
-  const packageId = sanitizeText(body.packageId, 40);
+  const ip = (req.ip || req.socket.remoteAddress || '').slice(0, 64);
+  const turnstile = await verifyTurnstile(data.turnstileToken, ip);
+  if (!turnstile.ok) {
+    logEvent('warn', { event: 'turnstile_failed', path: req.path });
+    return res.status(400).json({ error: 'No pudimos confirmar la verificación antispam. Volvé a intentar.' });
+  }
+
+  const packageId = sanitizeText(data.packageId, 40);
   const pkg = PACKAGES[packageId];
   if (!pkg) {
     return res.status(400).json({ error: 'Elegí una solución válida de la lista.' });
   }
 
-  const industry = sanitizeText(body.industry, 60);
-  const city = sanitizeText(body.city, 80);
-  const notes = sanitizeText(body.notes, 400);
-  const rawStage = typeof body.stage === 'string' && body.stage.trim()
-    ? sanitizeText(body.stage, 40)
-    : 'lanzar_rapido';
+  const rawStage = sanitizeText(data.stage, 40) || 'lanzar_rapido';
   const stageLabel = STAGES[rawStage];
-
   if (!stageLabel) {
     return res.status(400).json({ error: 'Elegí un objetivo válido para el proyecto.' });
   }
+
+  const industry = sanitizeText(data.industry, 60);
+  const city = sanitizeText(data.city, 80);
+  const notes = sanitizeText(data.notes, 400);
+  const utmTag = sanitizeUtmTag(data.utmTag);
+
   if (industry.length < 2) {
     return res.status(400).json({ error: 'Indicá el rubro de tu negocio.' });
   }
@@ -278,10 +392,9 @@ app.post('/api/project-quote', (req, res) => {
     return res.status(400).json({ error: 'Indicá tu ciudad o país.' });
   }
 
-  const rawAddons = Array.isArray(body.addons) ? body.addons : [];
   const selectedAddons = [];
   const seen = new Set();
-  for (const item of rawAddons) {
+  for (const item of data.addons) {
     const key = sanitizeText(item, 40);
     if (ADDONS[key] && !seen.has(key)) {
       seen.add(key);
@@ -315,6 +428,9 @@ app.post('/api/project-quote', (req, res) => {
   if (notes) {
     lines.push(`Detalle: ${notes}`);
   }
+  if (utmTag) {
+    lines.push(`[origen: ${utmTag}]`);
+  }
 
   logEvent('info', {
     event: 'project_quote_estimated',
@@ -345,6 +461,52 @@ app.post('/api/project-quote', (req, res) => {
   });
 });
 
+app.post('/api/arrepentimiento', async (req, res) => {
+  const parsed = ArrepentimientoSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ error: 'Completá nombre, contacto y referencia de operación válidos.' });
+  }
+
+  const data = parsed.data;
+  if (data.company_website.trim().length > 0) {
+    logEvent('warn', { event: 'honeypot_triggered', path: req.path });
+    return res.status(400).json({ error: 'No pudimos validar tu solicitud. Intentá nuevamente.' });
+  }
+
+  const ip = (req.ip || req.socket.remoteAddress || '').slice(0, 64);
+  const turnstile = await verifyTurnstile(data.turnstileToken, ip);
+  if (!turnstile.ok) {
+    logEvent('warn', { event: 'turnstile_failed', path: req.path });
+    return res.status(400).json({ error: 'No pudimos confirmar la verificación antispam. Volvé a intentar.' });
+  }
+
+  const fullName = sanitizeText(data.fullName, 90);
+  const contact = sanitizeText(data.contact, 120);
+  const orderRef = sanitizeText(data.orderRef, 80);
+
+  if (fullName.length < 2 || contact.length < 5 || orderRef.length < 2) {
+    return res.status(400).json({ error: 'Revisá que nombre, contacto y referencia no estén vacíos.' });
+  }
+
+  const now = new Date();
+  const tramiteCode = buildTramiteCode(now);
+
+  // Registro estructurado SIN PII (nunca se loguean fullName, contact ni reason)
+  logEvent('info', {
+    event: 'arrepentimiento_registered',
+    tramiteCode,
+    status: 201,
+  });
+
+  return res.status(201).json({
+    tramiteCode,
+    receivedAt: now.toISOString(),
+    responseDeadlineHours: 24,
+    legalBasis: 'Ley 24.240 Art. 34, Res. 424/2020 y Disp. 3/2026',
+    message: 'Registramos tu solicitud de arrepentimiento. Conservá este código de trámite; te confirmamos la recepción y el estado dentro de las próximas 24 horas hábiles.',
+  });
+});
+
 app.get('/api/public-config', (_req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   return res.status(200).json({
@@ -358,24 +520,16 @@ app.get('/api/public-config', (_req, res) => {
 });
 
 app.post('/api/events', (req, res) => {
-  const name = sanitizeText(req.body?.event, 40);
-  if (!ALLOWED_EVENTS.has(name)) {
+  const parsed = EventSchema.safeParse(req.body);
+  if (!parsed.success) {
     return res.status(400).json({ error: 'Evento no válido.' });
   }
-  const detail = sanitizeText(req.body?.detail, 60);
-  logEvent('info', { event: 'ui_analytics', action: name, detail });
+  const detail = sanitizeText(parsed.data.detail, 60);
+  logEvent('info', { event: 'ui_analytics', action: parsed.data.event, detail });
   return res.status(204).end();
 });
 
-const INDEX_TEMPLATE = fs.readFileSync(path.join(WEB_DIR, 'index.html'), 'utf8');
-const ROBOTS_TEMPLATE = fs.readFileSync(path.join(ROOT_DIR, 'robots.txt'), 'utf8');
-const SITEMAP_TEMPLATE = fs.readFileSync(path.join(ROOT_DIR, 'sitemap.xml'), 'utf8');
-
-app.get(['/', '/index.html'], (req, res) => {
-  const origin = resolvePublicOrigin(req);
-  res.setHeader('Cache-Control', 'no-cache');
-  return res.type('html').send(INDEX_TEMPLATE.replaceAll(DEFAULT_PUBLIC_ORIGIN, origin));
-});
+app.get(['/', '/index.html'], (req, res) => sendHtmlWithNonce(req, res, INDEX_TEMPLATE, 200));
 
 app.get('/robots.txt', (req, res) => {
   const origin = resolvePublicOrigin(req);
@@ -387,29 +541,37 @@ app.get('/sitemap.xml', (req, res) => {
   return res.type('application/xml').send(SITEMAP_TEMPLATE.replaceAll(DEFAULT_PUBLIC_ORIGIN, origin));
 });
 
-app.get('/privacidad', (_req, res) => {
-  res.setHeader('Cache-Control', 'no-cache');
-  res.sendFile(path.join(WEB_DIR, 'legal', 'privacidad.html'));
+app.get(['/privacidad', '/legal/privacidad', '/legal/privacidad.html'], (req, res) => {
+  if (req.path !== '/privacidad') return res.redirect(301, '/privacidad');
+  return sendHtmlWithNonce(req, res, PRIVACIDAD_TEMPLATE, 200);
 });
 
-app.get('/terminos', (_req, res) => {
-  res.setHeader('Cache-Control', 'no-cache');
-  res.sendFile(path.join(WEB_DIR, 'legal', 'terminos.html'));
+app.get(['/terminos', '/legal/terminos', '/legal/terminos.html'], (req, res) => {
+  if (req.path !== '/terminos') return res.redirect(301, '/terminos');
+  return sendHtmlWithNonce(req, res, TERMINOS_TEMPLATE, 200);
 });
 
-app.get('/cookies', (_req, res) => {
-  res.setHeader('Cache-Control', 'no-cache');
-  res.sendFile(path.join(WEB_DIR, 'legal', 'cookies.html'));
+app.get(['/cookies', '/legal/cookies', '/legal/cookies.html'], (req, res) => {
+  if (req.path !== '/cookies') return res.redirect(301, '/cookies');
+  return sendHtmlWithNonce(req, res, COOKIES_TEMPLATE, 200);
 });
+
+app.get(['/arrepentimiento', '/legal/arrepentimiento', '/legal/arrepentimiento.html'], (req, res) => {
+  if (req.path !== '/arrepentimiento') return res.redirect(301, '/arrepentimiento');
+  return sendHtmlWithNonce(req, res, ARREPENTIMIENTO_TEMPLATE, 200);
+});
+
+app.get('/404.html', (req, res) => sendHtmlWithNonce(req, res, NOT_FOUND_TEMPLATE, 404));
 
 app.use(express.static(WEB_DIR, {
   extensions: ['html'],
   maxAge: 0,
   setHeaders(res, filePath) {
-    if (/\.(html|css|js)$/i.test(filePath)) {
-      res.setHeader('Cache-Control', 'no-cache');
-    } else if (/\.(webp|jpg|jpeg|png|svg|woff2)$/i.test(filePath)) {
+    const normalized = filePath.replace(/\\/g, '/');
+    if (normalized.includes('/vendor/maplibre/') || /\.(avif|webp|jpg|jpeg|png|svg|woff2)$/i.test(normalized)) {
       res.setHeader('Cache-Control', 'public, max-age=604800, immutable');
+    } else if (/\.(html|css|js)$/i.test(normalized)) {
+      res.setHeader('Cache-Control', 'no-cache');
     }
   },
 }));
@@ -418,12 +580,7 @@ app.use((req, res) => {
   if (req.path.startsWith('/api/')) {
     return res.status(404).json({ error: 'Recurso no encontrado.' });
   }
-  const notFoundPath = path.join(WEB_DIR, '404.html');
-  if (fs.existsSync(notFoundPath)) {
-    res.setHeader('Cache-Control', 'no-cache');
-    return res.status(404).sendFile(notFoundPath);
-  }
-  return res.status(404).type('text/plain').send('Página no encontrada.');
+  return sendHtmlWithNonce(req, res, NOT_FOUND_TEMPLATE, 404);
 });
 
 app.use((err, _req, res, _next) => {

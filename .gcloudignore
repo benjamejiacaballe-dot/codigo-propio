@@ -7,6 +7,8 @@ node_modules/.cache/
 coverage/
 *.map
 *.log
+/.agents/
+/scripts/
 01_contexto/
 02_diseno_y_ux/
 04_redes_y_automatizacion/

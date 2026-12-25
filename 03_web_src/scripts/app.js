@@ -1,9 +1,11 @@
 /**
- * Lógica general de Código Propio:
- * - Precios ARS / USD sincronizados con siteConfig.js
- * - Tabs de estándares técnicos (10 controles de seguridad + checklist 20 puntos)
- * - Cotizador en 3 pasos con selector de objetivo/etapa y entregables dinámicos
- * - Componentes móviles (tab bar, bottom sheet, FAB scroll, snackbar con Deshacer, cookie banner)
+ * Lógica general de Código Propio (Playbook 2026):
+ * - CMP simétrico (Aceptar / Rechazar) + respeto automático de Global Privacy Control (GPC)
+ * - Analítica /api/events estrictamente condicionada a consent_v2.analytics === true
+ * - Captura UTM en sessionStorage (cp_utm_v1) enviada a /api/project-quote sin mutar wa.me/
+ * - Focus trap accesible en bottom sheet con restauración de foco
+ * - Tabbar móvil con aria-current="page" dinámico
+ * - Cotizador en 3 pasos + estándares técnicos + parallax con reduced-motion
  */
 (() => {
   'use strict';
@@ -18,13 +20,22 @@
   ];
 
   const ADDON_DELIVERABLES = {
-    whatsapp_bot: 'Flujo de WhatsApp IA con QR, detección de comprobantes y pausa de stock.',
+    whatsapp_bot: 'WhatsApp Cloud API + Flows 7.3 con QR dinámico (15 min), Webhook HMAC y reserva atómica de stock.',
     turnero_online: 'Turnero online con agenda filtrable y recordatorios listos.',
     catalogo_vivo: 'Catálogo filtrable con variantes, talles y stock actualizado.',
-    mapa_custom: 'Mapa interactivo MapLibre con paleta de marca (sin costo de API).',
-    seo_avanzado: 'SEO técnico completo, Open Graph y analítica base de eventos.',
+    mapa_custom: 'Mapa interactivo MapLibre v5 auto-alojado con paleta de marca.',
+    seo_avanzado: 'SEO técnico completo, Open Graph, JSON-LD y analítica con consentimiento.',
     identidad_redes: 'Kit de perfiles de Facebook e Instagram alineados con la web.',
   };
+
+  const CONSENT_KEY = 'codigopropio_consent_v2';
+  const LEGACY_COOKIE_KEY = 'codigopropio_cookie_v1';
+  const DRAFT_KEY = 'codigopropio_quote_v2';
+  const UTM_KEY = 'cp_utm_v1';
+
+  let consentState = { analytics: false, gpc: false, ts: null };
+  let capturedUtmTag = '';
+  let lastSheetTrigger = null;
 
   const state = {
     step: 1,
@@ -39,9 +50,6 @@
     snackbarTimer: null,
   };
 
-  const COOKIE_KEY = 'codigopropio_cookie_v1';
-  const DRAFT_KEY = 'codigopropio_quote_v2';
-
   const roundK = (v) => Math.round(v / 1000) * 1000;
   const formatArs = (v) => new Intl.NumberFormat('es-AR', {
     style: 'currency',
@@ -49,6 +57,56 @@
     maximumFractionDigits: 0,
   }).format(roundK(v));
   const formatBlue = (v) => new Intl.NumberFormat('es-AR', { maximumFractionDigits: 0 }).format(v);
+
+  function canTrackAnalytics() {
+    if (navigator.globalPrivacyControl === true) return false;
+    return Boolean(consentState && consentState.analytics === true);
+  }
+
+  function trackEvent(event, detail) {
+    if (!canTrackAnalytics()) return;
+    fetch('/api/events', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ event, detail: String(detail || '').slice(0, 60) }),
+      keepalive: true,
+    }).catch(() => {});
+  }
+
+  window.cpCanTrackAnalytics = canTrackAnalytics;
+  window.cpTrackEvent = trackEvent;
+
+  function sanitizeUtmPart(raw) {
+    return String(raw || '')
+      .replace(/[\u0000-\u001F\u007F<>]/g, '')
+      .replace(/[^a-zA-Z0-9._\-]/g, '')
+      .slice(0, 32);
+  }
+
+  function captureUtms() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const fresh = {};
+      ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].forEach((k) => {
+        const val = sanitizeUtmPart(params.get(k));
+        if (val) fresh[k] = val;
+      });
+      if (Object.keys(fresh).length > 0) {
+        sessionStorage.setItem(UTM_KEY, JSON.stringify(fresh));
+      }
+      const stored = JSON.parse(sessionStorage.getItem(UTM_KEY) || 'null');
+      if (stored && typeof stored === 'object') {
+        const parts = [];
+        if (stored.utm_source) parts.push(`src=${sanitizeUtmPart(stored.utm_source)}`);
+        if (stored.utm_medium) parts.push(`med=${sanitizeUtmPart(stored.utm_medium)}`);
+        if (stored.utm_campaign) parts.push(`camp=${sanitizeUtmPart(stored.utm_campaign)}`);
+        if (stored.utm_content) parts.push(`cont=${sanitizeUtmPart(stored.utm_content)}`);
+        capturedUtmTag = parts.join(' | ').slice(0, 120);
+      }
+    } catch (_err) {
+      capturedUtmTag = '';
+    }
+  }
 
   function getStages() {
     return Array.isArray(cfg.stages) && cfg.stages.length > 0 ? cfg.stages : DEFAULT_STAGES;
@@ -84,7 +142,7 @@
 
     bar.classList.add('is-open');
     clearTimeout(state.snackbarTimer);
-    state.snackbarTimer = setTimeout(() => bar.classList.remove('is-open'), actionLabel ? 6500 : 3800);
+    state.snackbarTimer = setTimeout(() => bar.classList.remove('is-open'), actionLabel ? 6500 : 4200);
   }
 
   function computeLocalEstimate() {
@@ -109,6 +167,7 @@
       'Garantía: Código 100% propio desde el día 1 y sin licencias ocultas.',
     ];
     if (state.notes.trim()) lines.push(`Detalle: ${state.notes.trim()}`);
+    if (capturedUtmTag) lines.push(`[origen: ${capturedUtmTag}]`);
 
     return {
       packageName: pkg.name,
@@ -229,14 +288,14 @@
 
     const items = [
       'Repositorio 100 % propio desde el día 1',
-      '10 controles de seguridad aplicados',
+      '12 controles de seguridad Playbook 2026 aplicados',
       'Revisión real en celular (390 px) y escritorio',
     ];
 
     if (state.stage === 'rediseno') {
       items.push('Migración visual y técnica sin perder contenido útil');
     } else if (state.stage === 'automatizar') {
-      items.push('Priorización del flujo de pedidos, turnos o WhatsApp IA');
+      items.push('Priorización del flujo de pedidos, turnos o WhatsApp Cloud API');
     } else if (state.packageId === 'auditoria_seguridad') {
       items.push('Informe escrito de vulnerabilidades y correcciones aplicadas');
     }
@@ -362,18 +421,23 @@
     }
 
     try {
+      const payload = {
+        packageId: state.packageId,
+        stage: state.stage,
+        industry: state.industry.trim(),
+        addons: state.addons,
+        city: state.city.trim(),
+        notes: state.notes.trim(),
+        company_website: honeypot,
+      };
+      if (capturedUtmTag) {
+        payload.utmTag = capturedUtmTag;
+      }
+
       const resp = await fetch('/api/project-quote', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          packageId: state.packageId,
-          stage: state.stage,
-          industry: state.industry.trim(),
-          addons: state.addons,
-          city: state.city.trim(),
-          notes: state.notes.trim(),
-          company_website: honeypot,
-        }),
+        body: JSON.stringify(payload),
       });
       let data = null;
       try {
@@ -393,12 +457,7 @@
       }
       state.serverEstimate = data;
       updateSummary();
-      fetch('/api/events', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ event: 'quote_submitted', detail: state.packageId }),
-        keepalive: true,
-      }).catch(() => {});
+      trackEvent('quote_submitted', state.packageId);
       showSnackbar('Rango actualizado en el resumen.');
     } catch (_err) {
       state.serverEstimate = null;
@@ -415,23 +474,14 @@
   async function handleWhatsapp() {
     const est = state.serverEstimate || computeLocalEstimate();
     if (cfg.whatsappConfigured && /^\d{10,15}$/.test(cfg.whatsappNumber)) {
-      fetch('/api/events', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ event: 'whatsapp_copy', detail: 'direct_open' }),
-        keepalive: true,
-      }).catch(() => {});
+      trackEvent('whatsapp_copy', 'direct_open');
+      // Nunca se agregan parámetros ?utm_ a wa.me/
       window.open(`https://wa.me/${cfg.whatsappNumber}?text=${encodeURIComponent(est.whatsappMessage)}`, '_blank', 'noopener,noreferrer');
       return;
     }
     try {
       await navigator.clipboard.writeText(est.whatsappMessage);
-      fetch('/api/events', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ event: 'whatsapp_copy', detail: 'clipboard' }),
-        keepalive: true,
-      }).catch(() => {});
+      trackEvent('whatsapp_copy', 'clipboard');
       showSnackbar('Solicitud copiada. Lista para pegar en WhatsApp.');
     } catch (_err) {
       const prev = document.getElementById('message-preview');
@@ -447,8 +497,8 @@
   }
 
   function saveDraft() {
+    if (!consentState.analytics) return;
     try {
-      if (localStorage.getItem(COOKIE_KEY) !== 'accepted') return;
       localStorage.setItem(DRAFT_KEY, JSON.stringify({
         packageId: state.packageId,
         stage: state.stage,
@@ -461,8 +511,8 @@
   }
 
   function restoreDraft() {
+    if (!consentState.analytics) return;
     try {
-      if (localStorage.getItem(COOKIE_KEY) !== 'accepted') return;
       const parsed = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
       if (!parsed) return;
       if (cfg.packages.some((p) => p.id === parsed.packageId)) state.packageId = parsed.packageId;
@@ -490,26 +540,49 @@
     });
   }
 
+  function getFocusable(container) {
+    if (!container) return [];
+    return Array.from(
+      container.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')
+    ).filter((el) => el.offsetParent !== null);
+  }
+
   function initSheet() {
     const sheet = document.getElementById('info-sheet');
     const backdrop = document.getElementById('sheet-backdrop');
-    const open = () => {
-      sheet?.classList.add('is-open');
-      backdrop?.classList.add('is-open');
-      sheet?.setAttribute('aria-hidden', 'false');
+    if (!sheet || !backdrop) return;
+
+    const isOpen = () => sheet.classList.contains('is-open');
+
+    const open = (triggerEl) => {
+      lastSheetTrigger = triggerEl || document.activeElement;
+      sheet.classList.add('is-open');
+      backdrop.classList.add('is-open');
+      sheet.setAttribute('aria-hidden', 'false');
       document.getElementById('open-menu-sheet')?.setAttribute('aria-expanded', 'true');
-    };
-    const close = () => {
-      sheet?.classList.remove('is-open');
-      backdrop?.classList.remove('is-open');
-      sheet?.setAttribute('aria-hidden', 'true');
-      document.getElementById('open-menu-sheet')?.setAttribute('aria-expanded', 'false');
+      const focusables = getFocusable(sheet);
+      if (focusables.length > 0) {
+        requestAnimationFrame(() => focusables[0].focus());
+      }
     };
 
-    document.getElementById('open-rate-sheet')?.addEventListener('click', open);
-    document.getElementById('open-menu-sheet')?.addEventListener('click', open);
+    const close = () => {
+      if (!isOpen()) return;
+      sheet.classList.remove('is-open');
+      backdrop.classList.remove('is-open');
+      sheet.setAttribute('aria-hidden', 'true');
+      document.getElementById('open-menu-sheet')?.setAttribute('aria-expanded', 'false');
+      if (lastSheetTrigger && typeof lastSheetTrigger.focus === 'function') {
+        lastSheetTrigger.focus();
+      }
+      lastSheetTrigger = null;
+    };
+
+    document.getElementById('open-rate-sheet')?.addEventListener('click', (e) => open(e.currentTarget));
+    document.getElementById('open-menu-sheet')?.addEventListener('click', (e) => open(e.currentTarget));
     document.getElementById('close-info-sheet')?.addEventListener('click', close);
-    backdrop?.addEventListener('click', close);
+    backdrop.addEventListener('click', close);
+
     document.querySelectorAll('[data-sheet-demo]').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (typeof window.cpSelectDemo === 'function') window.cpSelectDemo(btn.dataset.sheetDemo);
@@ -517,49 +590,154 @@
         document.getElementById('ejemplos')?.scrollIntoView({ behavior: 'smooth' });
       });
     });
+
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') close();
+      if (!isOpen()) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        close();
+        return;
+      }
+      if (e.key === 'Tab') {
+        const focusables = getFocusable(sheet);
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     });
+  }
+
+  function persistConsent(nextState) {
+    consentState = {
+      analytics: Boolean(nextState.analytics),
+      gpc: Boolean(nextState.gpc),
+      ts: new Date().toISOString(),
+    };
+    try {
+      localStorage.setItem(CONSENT_KEY, JSON.stringify(consentState));
+      localStorage.removeItem(LEGACY_COOKIE_KEY);
+      if (!consentState.analytics) {
+        localStorage.removeItem(DRAFT_KEY);
+      }
+    } catch (_err) {}
   }
 
   function initCookies() {
     const banner = document.getElementById('cookie-banner');
-    if (!banner) return;
+    const gpcActive = navigator.globalPrivacyControl === true;
+
+    if (gpcActive) {
+      persistConsent({ analytics: false, gpc: true });
+      if (banner) {
+        banner.classList.remove('is-visible');
+        document.body.classList.remove('has-cookie-banner');
+      }
+      showSnackbar('Señal Global Privacy Control detectada: analítica desactivada.');
+      return;
+    }
+
+    let hasSaved = false;
     try {
-      if (!localStorage.getItem(COOKIE_KEY)) {
-        banner.classList.add('is-visible');
-        document.body.classList.add('has-cookie-banner');
+      const saved = JSON.parse(localStorage.getItem(CONSENT_KEY) || 'null');
+      if (saved && typeof saved.analytics === 'boolean') {
+        consentState = saved;
+        hasSaved = true;
       }
     } catch (_err) {
+      hasSaved = false;
+    }
+
+    if (!banner) return;
+    if (!hasSaved) {
       banner.classList.add('is-visible');
       document.body.classList.add('has-cookie-banner');
     }
 
-    document.getElementById('cookie-accept')?.addEventListener('click', () => {
-      try { localStorage.setItem(COOKIE_KEY, 'accepted'); saveDraft(); } catch (_err) {}
+    const closeBanner = () => {
       banner.classList.remove('is-visible');
       document.body.classList.remove('has-cookie-banner');
+    };
+
+    document.getElementById('cookie-accept')?.addEventListener('click', () => {
+      persistConsent({ analytics: true, gpc: false });
+      saveDraft();
+      closeBanner();
       showSnackbar('Preferencias guardadas.');
     });
 
-    document.getElementById('cookie-essential')?.addEventListener('click', () => {
-      try { localStorage.setItem(COOKIE_KEY, 'essential'); localStorage.removeItem(DRAFT_KEY); } catch (_err) {}
-      banner.classList.remove('is-visible');
-      document.body.classList.remove('has-cookie-banner');
+    document.getElementById('cookie-reject')?.addEventListener('click', () => {
+      persistConsent({ analytics: false, gpc: false });
+      closeBanner();
+      showSnackbar('Solo almacenamiento técnico necesario.');
     });
+  }
+
+  function initTabbarState() {
+    const links = Array.from(document.querySelectorAll('.mobile-tabbar a.tabbar-link'));
+    if (links.length === 0) return;
+
+    const setActive = (hash) => {
+      links.forEach((link) => {
+        const active = link.getAttribute('href') === hash;
+        link.classList.toggle('is-active', active);
+        if (active) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      });
+    };
+
+    links.forEach((link) => {
+      link.addEventListener('click', () => {
+        const href = link.getAttribute('href');
+        if (href) setActive(href);
+      });
+    });
+
+    const targets = ['#inicio', '#ejemplos', '#whatsapp-ia']
+      .map((id) => ({ id, node: document.querySelector(id) }))
+      .filter((item) => item.node);
+
+    if (typeof window.IntersectionObserver === 'function' && targets.length > 0) {
+      const observer = new window.IntersectionObserver(
+        (entries) => {
+          const visible = entries
+            .filter((entry) => entry.isIntersecting)
+            .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+          if (visible.length > 0 && visible[0].target.id) {
+            setActive(`#${visible[0].target.id}`);
+          }
+        },
+        { threshold: [0.25, 0.55], rootMargin: '-15% 0px -35% 0px' }
+      );
+      targets.forEach((item) => observer.observe(item.node));
+    }
   }
 
   function initScrollUi() {
     const el = document.getElementById('hero-parallax');
     const fab = document.getElementById('fab-quote');
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const motionOk = window.matchMedia('(prefers-reduced-motion: no-preference)');
     let ticking = false;
+
     const update = () => {
       const y = window.scrollY;
-      if (el && !reduced) el.style.transform = `translate3d(0, ${(Math.min(y, 700) * 0.05).toFixed(1)}px, 0)`;
+      if (el) {
+        if (motionOk.matches) {
+          el.style.transform = `translate3d(0, ${(Math.min(y, 700) * 0.05).toFixed(1)}px, 0)`;
+        } else {
+          el.style.transform = '';
+        }
+      }
       if (fab) fab.classList.toggle('is-visible', y > 380);
       ticking = false;
     };
+
     update();
     window.addEventListener('scroll', () => {
       if (!ticking) {
@@ -567,6 +745,9 @@
         requestAnimationFrame(update);
       }
     }, { passive: true });
+    if (typeof motionOk.addEventListener === 'function') {
+      motionOk.addEventListener('change', update);
+    }
   }
 
   // API interna para que demos.js y roi-calc.js precarguen el cotizador
@@ -655,6 +836,8 @@
     }
   }
 
+  captureUtms();
+  initCookies();
   restoreDraft();
   hydrateBrand();
   renderPickers();
@@ -662,7 +845,7 @@
   updateSummary();
   initStandardsTabs();
   initSheet();
-  initCookies();
+  initTabbarState();
   initScrollUi();
   bindEvents();
   loadPublicConfig();

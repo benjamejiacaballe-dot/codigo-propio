@@ -53,7 +53,7 @@ window.CP_CONFIG = {
     {
       id: 'whatsapp_ia',
       name: 'Automatización de WhatsApp con IA',
-      shortDesc: 'Respuestas al instante con menú y precios, QR de pago, detección de comprobantes y pausa de stock.',
+      shortDesc: 'WhatsApp Cloud API + Flows 7.3, QR dinámico (15 min), conciliación por Webhook HMAC anti-fraude y reserva atómica de stock.',
       idealFor: 'Negocios con cuello de botella en hora pico',
       baseUsdMin: 70,
       baseUsdMax: 140,
@@ -61,7 +61,7 @@ window.CP_CONFIG = {
     {
       id: 'auditoria_seguridad',
       name: 'Auditoría y rescate de seguridad',
-      shortDesc: 'Cierre de los 10 errores típicos en webs creadas con apuro o plantillas, mejora de carga y diseño.',
+      shortDesc: 'Cierre de los 12 controles de seguridad Playbook 2026 (CSP nonce, Zod estricto, RLS, anti-fraude), mejora de carga y diseño.',
       idealFor: 'Si ya tenés una web lenta o insegura',
       baseUsdMin: 40,
       baseUsdMax: 75,
@@ -75,7 +75,7 @@ window.CP_CONFIG = {
   ],
 
   addons: [
-    { id: 'whatsapp_bot', label: 'Agente IA de WhatsApp con QR y stock', usdMin: 60, usdMax: 105 },
+    { id: 'whatsapp_bot', label: 'Agente IA WhatsApp Cloud API + QR dinámico y stock', usdMin: 60, usdMax: 105 },
     { id: 'turnero_online', label: 'Turnero online con agenda y recordatorios', usdMin: 40, usdMax: 70 },
     { id: 'catalogo_vivo', label: 'Catálogo con filtros, talles y stock en vivo', usdMin: 35, usdMax: 65 },
     { id: 'mapa_custom', label: 'Mapa interactivo con colores de marca', usdMin: 20, usdMax: 35 },
