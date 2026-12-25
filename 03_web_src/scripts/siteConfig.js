@@ -16,13 +16,14 @@ window.CP_CONFIG = {
   whatsappDisplay: '+54 9 387 XXX-XXXX (próximamente)',
   whatsappConfigured: false,
 
-  mapCenter: [-65.4117, -24.7859],
-  mapZoom: 12.1,
+  mapCenter: [-65.4200, -24.7980],
+  mapZoom: 10.8,
+  mapBounds: [[-65.520, -24.910], [-65.320, -24.690]],
 
   coverageZones: [
-    'Salta Capital',
-    'NOA y todo el país',
-    'Trabajo remoto para Latam',
+    'Toda Salta Capital (Zona Sur, Centro y Zona Norte)',
+    'San Lorenzo, Vaqueros y Cerrillos',
+    'NOA, Argentina y Latam remoto',
   ],
 
   packages: [

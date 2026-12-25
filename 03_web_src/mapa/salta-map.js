@@ -10,8 +10,11 @@
   if (!container) return;
 
   const cfg = window.CP_CONFIG || {};
-  const center = Array.isArray(cfg.mapCenter) ? cfg.mapCenter : [-65.4117, -24.7859];
-  const zoom = typeof cfg.mapZoom === 'number' ? cfg.mapZoom : 12.1;
+  const center = Array.isArray(cfg.mapCenter) ? cfg.mapCenter : [-65.4200, -24.7980];
+  const zoom = typeof cfg.mapZoom === 'number' ? cfg.mapZoom : 10.8;
+  const bounds = Array.isArray(cfg.mapBounds) && cfg.mapBounds.length === 2
+    ? cfg.mapBounds
+    : [[-65.520, -24.910], [-65.320, -24.690]];
   const MAPLIBRE_CSS = '/vendor/maplibre/maplibre-gl.css';
   const MAPLIBRE_JS = '/vendor/maplibre/maplibre-gl.js';
 
@@ -111,7 +114,7 @@
     node.appendChild(strong);
 
     const line1 = document.createElement('span');
-    line1.textContent = 'Base en Salta Capital';
+    line1.textContent = 'Toda Salta Capital (Zona Sur, Centro y Zona Norte)';
     node.appendChild(line1);
     node.appendChild(document.createElement('br'));
 
@@ -161,10 +164,12 @@
       applyPalette(map);
       try {
         const [lng, lat] = center;
+        const radiusLat = 0.108;
+        const radiusLng = 0.095;
         const pts = [];
-        for (let i = 0; i <= 48; i += 1) {
-          const a = (i / 48) * Math.PI * 2;
-          pts.push([lng + Math.cos(a) * 0.052, lat + Math.sin(a) * 0.044]);
+        for (let i = 0; i <= 64; i += 1) {
+          const a = (i / 64) * Math.PI * 2;
+          pts.push([lng + Math.cos(a) * radiusLng, lat + Math.sin(a) * radiusLat]);
         }
         map.addSource('cp-zone', {
           type: 'geojson',
@@ -180,7 +185,52 @@
           id: 'cp-zone-line',
           type: 'line',
           source: 'cp-zone',
-          paint: { 'line-color': '#D41514', 'line-width': 1.5, 'line-dasharray': [3, 3], 'line-opacity': 0.65 },
+          paint: { 'line-color': '#D41514', 'line-width': 1.5, 'line-dasharray': [3, 3], 'line-opacity': 0.68 },
+        });
+
+        const hubs = [
+          { name: 'Zona Sur — Limache / Santa Ana', coords: [-65.4320, -24.8490] },
+          { name: 'Zona Sur — El Tribuno / Intersindical / San Remo', coords: [-65.4480, -24.8350] },
+          { name: 'Zona Norte — Castañares / Ciudad del Milagro / Huaico', coords: [-65.4080, -24.7320] },
+          { name: 'Centro', coords: [-65.4117, -24.7859] },
+          { name: 'Tres Cerritos', coords: [-65.3940, -24.7730] },
+          { name: 'Grand Bourg', coords: [-65.4440, -24.7720] },
+          { name: 'San Lorenzo', coords: [-65.4920, -24.7320] },
+          { name: 'Vaqueros', coords: [-65.4130, -24.6960] },
+          { name: 'Cerrillos', coords: [-65.4850, -24.8960] },
+        ];
+        map.addSource('cp-zone-points', {
+          type: 'geojson',
+          data: {
+            type: 'FeatureCollection',
+            features: hubs.map((h) => ({
+              type: 'Feature',
+              properties: { name: h.name },
+              geometry: { type: 'Point', coordinates: h.coords },
+            })),
+          },
+        });
+        map.addLayer({
+          id: 'cp-zone-dots',
+          type: 'circle',
+          source: 'cp-zone-points',
+          paint: {
+            'circle-radius': 4.5,
+            'circle-color': '#D41514',
+            'circle-stroke-width': 1.5,
+            'circle-stroke-color': '#080808',
+          },
+        });
+
+        map.fitBounds(bounds, {
+          padding: {
+            top: 28,
+            right: 28,
+            bottom: 28,
+            left: window.innerWidth > 768 ? 330 : 24,
+          },
+          duration: 0,
+          maxZoom: 11.4,
         });
       } catch (_err) {}
     });
@@ -188,7 +238,7 @@
     const markerBtn = document.createElement('button');
     markerBtn.type = 'button';
     markerBtn.className = 'map-marker-btn';
-    markerBtn.setAttribute('aria-label', 'Base de Código Propio en Salta Capital');
+    markerBtn.setAttribute('aria-label', 'Cobertura Código Propio en toda Salta Capital');
 
     const img = document.createElement('img');
     img.src = '/assets/map-marker.jpg';

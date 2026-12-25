@@ -5,17 +5,17 @@
 ## 1. Identidad del negocio
 - **Nombre comercial:** Código Propio
 - **Handle oficial:** `@codigopropio` (Instagram / Facebook)
-- **Base operativa:** Salta Capital, Argentina (atención remota a toda Argentina y Latinoamérica)
+- **Base operativa:** Toda Salta Capital (Zona Sur, Centro, Zona Norte y alrededores) y atención remota a toda Argentina y Latinoamérica
 - **Horario de atención:** Lunes a Sábado, 09:00 a 19:00 (ART)
 - **WhatsApp Business:** Configurable vía `WHATSAPP_NUMBER` / `WHATSAPP_DISPLAY` (mientras no esté activo, la web copia la solicitud estructurada al portapapeles)
-- **Propuesta de valor:** Desarrollo web a medida, tiendas/turneros en 3 pasos y automatización oficial de WhatsApp con IA, sin plantillas genéricas ni licencias mensuales eternas.
+- **Propuesta de valor:** Estudio especializado en ingeniería web a medida, rendimiento, seguridad 2026, tiendas/turneros en 3 pasos y automatización oficial de WhatsApp con IA. Sin plantillas recicladas ni licencias mensuales eternas.
 - **Regla central:** Código 100 % propiedad del cliente desde el día 1 en su propio repositorio.
 
-## 2. Las 4 Reglas de Oro
-1. **Código 100 % tuyo desde el día 1:** Acceso total al repositorio del cliente desde el primer commit.
-2. **Propuesta en 24 horas:** Alcance escrito, entregables y presupuesto claro al día siguiente de la consulta.
-3. **Primer entregable funcional en 15 días:** Avance real verificable en escritorio y celular.
-4. **Sin licencias ocultas:** Solo se abonan costos externos reales si corresponden (dominio, hosting de alto tráfico o API oficial de WhatsApp Cloud).
+## 2. Los 4 Pilares de Trabajo
+1. **Especialización real, cero improvisación:** Dedicación exclusiva a ingeniería web a medida y WhatsApp oficial, sin plantillas genéricas.
+2. **Código 100 % tuyo desde el día 1:** Acceso total al repositorio del cliente desde el primer commit.
+3. **Propuesta en 24 h y avance en 15 días:** Alcance escrito al día siguiente y entregable real verificable en escritorio y celular.
+4. **Estándar superior, sin licencias ocultas:** Seguridad 2026, velocidad AVIF/WOFF2 y diseño auditado en móvil, pagando solo costos externos reales si corresponden (dominio, hosting de alto tráfico o WhatsApp Cloud API).
 
 ## 3. Catálogo de servicios y precios vigentes (Salta Capital / Argentina)
 *Referencia de tipo de cambio: dólar blue `$1.705 ARS` al `23/12/2026`. Valores orientativos sujetos a propuesta escrita.*
